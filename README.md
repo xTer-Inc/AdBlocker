@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛡️ AdBlocker by xTer-Inc
+<img src="Glossy%20xTer%20Inc%20Ad%20Block%20Shield.png" alt="AdBlocker by xTer-Inc Logo" width="128" height="128" />
+
+# AdBlocker by xTer-Inc
 
 **Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, chặn quảng cáo YouTube siêu mạnh, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
 
@@ -22,7 +24,7 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 
 ---
 
-## 🆕 Thông tin bản cập nhật phiên bản `1.1.0.0`?
+## 🆕 Có gì mới trong phiên bản `1.1.0.0`?
 
 - 🛡️ **Diệt lớp phủ Clickjacking & Chống nhảy tab cá độ toàn trang (`animevietsub.zone` & các web phim/anime):**
   - Can thiệp ngay ở pha `pointerdown` / `mousedown` / `click` để phát hiện và tiêu hủy tức thì các lớp phủ `<div>`/`<a>` vô hình (`opacity: 0`, `z-index` cao) đè lên trình phát video.
@@ -54,15 +56,16 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 
 ```text
 AdBlocker-by-xTer-Inc/
-├── manifest.json       # Cấu hình lõi Extension (Manifest V3, quyền hạn & content scripts)
-├── rules.json          # 20 quy tắc chặn mạng quảng cáo & popunder ở tầng mạng
-├── background.js       # Service Worker quản lý ngoại lệ theo domain, nhật ký & Badge
-├── inject.js           # Lõi Anti-AdBlock Bypass, YouTube Super Shield, diệt Clickjacking & Toast UI
-├── bridge.js           # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & log về Storage
-├── content.css         # CSS ẩn khung quảng cáo Web/YouTube, Catfish, Bait Elements & Toast
-├── popup.html          # Giao diện bảng điều khiển, công tắc Bật/Tắt & danh sách chi tiết
-├── popup.js            # Logic xử lý công tắc theo trang, thống kê & lọc nhật ký trên Popup
-└── README.md           # Tài liệu hướng dẫn dự án
+├── Glossy xTer Inc Ad Block Shield.png  # Biểu tượng (Icon/Logo) chính thức của Extension
+├── manifest.json                        # Cấu hình lõi Extension (Manifest V3, quyền hạn & icons)
+├── rules.json                           # 20 quy tắc chặn mạng quảng cáo & popunder ở tầng mạng
+├── background.js                        # Service Worker quản lý ngoại lệ theo domain, nhật ký & Badge
+├── inject.js                            # Lõi Anti-AdBlock Bypass, YouTube Super Shield, diệt Clickjacking & Toast UI
+├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & log về Storage
+├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube, Catfish, Bait Elements & Toast
+├── popup.html                           # Giao diện bảng điều khiển, công tắc Bật/Tắt & danh sách chi tiết
+├── popup.js                             # Logic xử lý công tắc theo trang, thống kê & lọc nhật ký trên Popup
+└── README.md                            # Tài liệu hướng dẫn dự án
 ```
 
 ---
