@@ -9,8 +9,37 @@ html:not(.xter-adguard-disabled) div[data-zone="middle_content"],
 html:not(.xter-adguard-disabled) footer .right ul li.hidden-tl,
 html:not(.xter-adguard-disabled) .main_content > span.text-center:first-child,
 html:not(.xter-adguard-disabled) ins.adsbygoogle,
+/* Dọn dẹp banner, popup, catfish trên các web anime/phim (animevietsub, v.v.) */
+html:not(.xter-adguard-disabled) #banner-top,
+html:not(.xter-adguard-disabled) #banner-bottom,
+html:not(.xter-adguard-disabled) #catfish,
+html:not(.xter-adguard-disabled) .catfish,
+html:not(.xter-adguard-disabled) .catfish-banner,
+html:not(.xter-adguard-disabled) .float-banner,
+html:not(.xter-adguard-disabled) .floating-ads,
+html:not(.xter-adguard-disabled) .ads-banner,
+html:not(.xter-adguard-disabled) .banner-ads,
+html:not(.xter-adguard-disabled) .popup-ads,
+html:not(.xter-adguard-disabled) .modal-ads,
+html:not(.xter-adguard-disabled) #preload-ads,
+html:not(.xter-adguard-disabled) div[id*="banner_qc"],
+html:not(.xter-adguard-disabled) div[class*="banner_qc"],
+html:not(.xter-adguard-disabled) div[id*="catfish"],
+html:not(.xter-adguard-disabled) div[class*="catfish"],
+html:not(.xter-adguard-disabled) a[href*="go88"],
+html:not(.xter-adguard-disabled) a[href*="sunwin"],
+html:not(.xter-adguard-disabled) a[href*="kubet"],
+html:not(.xter-adguard-disabled) a[href*="789club"],
+html:not(.xter-adguard-disabled) a[href*="hitclub"],
+html:not(.xter-adguard-disabled) a[href*="rikvip"],
+html:not(.xter-adguard-disabled) a[href*="jun88"],
+html:not(.xter-adguard-disabled) a[href*="new88"],
+html:not(.xter-adguard-disabled) a[href*="hi88"],
+html:not(.xter-adguard-disabled) a[href*="shbet"],
+html:not(.xter-adguard-disabled) a[href*="f8bet"],
 /* Dọn dẹp khung quảng cáo & hộp thoại quét AdBlock trên YouTube */
 html:not(.xter-adguard-disabled) ytd-ad-slot-renderer,
+html:not(.xter-adguard-disabled) ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
 html:not(.xter-adguard-disabled) ytd-banner-promo-renderer,
 html:not(.xter-adguard-disabled) ytd-statement-banner-renderer,
 html:not(.xter-adguard-disabled) ytd-in-feed-ad-layout-renderer,
@@ -25,6 +54,7 @@ html:not(.xter-adguard-disabled) .ytp-ad-module,
 html:not(.xter-adguard-disabled) .ytp-ad-overlay-container {
   display: none !important;
   height: 0 !important;
+  width: 0 !important;
   overflow: hidden !important;
   pointer-events: none !important;
 }
