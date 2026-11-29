@@ -22,7 +22,7 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 
 ---
 
-## 🆕 Có gì mới trong phiên bản `1.1.0.0`?
+## 🆕 Thông tin bản cập nhật phiên bản `1.1.0.0`?
 
 - 🛡️ **Diệt lớp phủ Clickjacking & Chống nhảy tab cá độ toàn trang (`animevietsub.zone` & các web phim/anime):**
   - Can thiệp ngay ở pha `pointerdown` / `mousedown` / `click` để phát hiện và tiêu hủy tức thì các lớp phủ `<div>`/`<a>` vô hình (`opacity: 0`, `z-index` cao) đè lên trình phát video.
