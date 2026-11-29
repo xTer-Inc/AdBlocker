@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AdBlocker by xTer-Inc",
-  "version": "1.0.3.0",
-  "description": "Chặn quảng cáo, banner, popunder kiểu Cốc Cốc, chặn quảng cáo YouTube kèm công nghệ vượt qua hệ thống phát hiện AdBlock.",
+  "version": "1.1.0.0",
+  "description": "Chặn quảng cáo cực mạnh trên mọi trang web, chặn quảng cáo YouTube siêu mạnh, diệt clickjacking/popunder kiểu Cốc Cốc và vượt qua hệ thống quét AdBlock.",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
