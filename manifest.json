@@ -3,6 +3,12 @@
   "name": "AdBlocker by xTer-Inc",
   "version": "1.1.0.0",
   "description": "Chặn quảng cáo cực mạnh trên mọi trang web, chặn quảng cáo YouTube siêu mạnh, diệt clickjacking/popunder kiểu Cốc Cốc và vượt qua hệ thống quét AdBlock.",
+  "icons": {
+    "16": "Glossy xTer Inc Ad Block Shield.png",
+    "32": "Glossy xTer Inc Ad Block Shield.png",
+    "48": "Glossy xTer Inc Ad Block Shield.png",
+    "128": "Glossy xTer Inc Ad Block Shield.png"
+  },
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
@@ -17,7 +23,13 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "AdBlocker by xTer-Inc"
+    "default_title": "AdBlocker by xTer-Inc",
+    "default_icon": {
+      "16": "Glossy xTer Inc Ad Block Shield.png",
+      "32": "Glossy xTer Inc Ad Block Shield.png",
+      "48": "Glossy xTer Inc Ad Block Shield.png",
+      "128": "Glossy xTer Inc Ad Block Shield.png"
+    }
   },
   "declarative_net_request": {
     "rule_resources": [
