@@ -37,7 +37,7 @@ html:not(.xter-adguard-disabled) a[href*="new88"],
 html:not(.xter-adguard-disabled) a[href*="hi88"],
 html:not(.xter-adguard-disabled) a[href*="shbet"],
 html:not(.xter-adguard-disabled) a[href*="f8bet"],
-/* Dọn dẹp khung quảng cáo & hộp thoại quét AdBlock trên YouTube */
+/* Dọn dẹp banner quảng cáo ngoài trình phát & hộp thoại cảnh báo AdBlock trên YouTube */
 html:not(.xter-adguard-disabled) ytd-ad-slot-renderer,
 html:not(.xter-adguard-disabled) ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
 html:not(.xter-adguard-disabled) ytd-banner-promo-renderer,
@@ -50,7 +50,6 @@ html:not(.xter-adguard-disabled) ytd-enforcement-message-view-model,
 html:not(.xter-adguard-disabled) tp-yt-paper-dialog:has(ytd-enforcement-message-view-model),
 html:not(.xter-adguard-disabled) #player-ads,
 html:not(.xter-adguard-disabled) #masthead-ad,
-html:not(.xter-adguard-disabled) .ytp-ad-module,
 html:not(.xter-adguard-disabled) .ytp-ad-overlay-container {
   display: none !important;
   height: 0 !important;
