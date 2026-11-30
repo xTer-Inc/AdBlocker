@@ -121,7 +121,6 @@
     if (isSafeUrl(urlStr)) return false;
 
     const lower = urlStr.toLowerCase();
-    // Nếu đang ở web anime/phim/truyện thì bất kỳ link ngoài nào không thuộc SAFE_DOMAINS đều bị kiểm soát
     if (isAggressiveAdSite()) {
       return true;
     }
@@ -252,7 +251,7 @@
       });
     }
 
-    // Giả lập phản hồi HTTP 200 OK cho các request thăm dò quảng cáo
+    // Chỉ giả lập phản hồi HTTP 200 OK cho các endpoint quảng cáo bên ngoài (KHÔNG chạm vào /youtubei/v1/player để tránh lỗi 282054944)
     const probePatterns = [
       'pagead/js/adsbygoogle.js',
       'doubleclick.net/pagead',
@@ -308,111 +307,60 @@
   initAntiAdBlockBypass();
 
   // =========================================================================
-  // PHẦN 2: CHẶN QUẢNG CÁO YOUTUBE SIÊU MẠNH + BYPASS QUÉT ADBLOCK YOUTUBE
+  // PHẦN 2: CHẶN QUẢNG CÁO YOUTUBE AN TOÀN (KHÔNG LÀM HỎNG STREAM / LỖI 282054944)
   // =========================================================================
   if (currentHostname.includes('youtube.com')) {
-    const YT_AD_KEYS = new Set([
-      'adPlacements',
-      'adSlots',
-      'playerAds',
-      'adBreakHeartbeatParams',
-      'enforcementMessageViewModel',
-      'bkaEnforcementMessageViewModel',
-      'adInfoRenderer',
-      'actionCompanionAdRenderer',
-      'promotedSparklesWebRenderer',
-      'adSlotRenderer'
-    ]);
+    function safeCleanYouTubePlayerObject(obj) {
+      if (!obj || typeof obj !== 'object') return obj;
 
-    function deepStripYouTubeAds(obj, depth = 0) {
-      if (!obj || typeof obj !== 'object' || depth > 12) return obj;
-
-      if (Array.isArray(obj)) {
-        for (let i = obj.length - 1; i >= 0; i--) {
-          const item = obj[i];
-          if (item && typeof item === 'object') {
-            if (item.adSlotRenderer || item.promotedSparklesWebRenderer || item.inFeedAdLayoutRenderer) {
-              obj.splice(i, 1);
-              continue;
-            }
-            deepStripYouTubeAds(item, depth + 1);
-          }
-        }
-        return obj;
+      // Chỉ xóa các mảng khai báo quảng cáo ở tầng gốc, giữ nguyên streamingData & heartbeat để video luôn phát được
+      if (Array.isArray(obj.adPlacements)) {
+        obj.adPlacements.length = 0;
+      }
+      if (Array.isArray(obj.adSlots)) {
+        obj.adSlots.length = 0;
+      }
+      if (Array.isArray(obj.playerAds)) {
+        obj.playerAds.length = 0;
       }
 
-      for (const key of Object.keys(obj)) {
-        if (YT_AD_KEYS.has(key)) {
-          delete obj[key];
-        } else if (obj[key] && typeof obj[key] === 'object') {
-          deepStripYouTubeAds(obj[key], depth + 1);
-        }
+      if (obj.auxiliaryUi && obj.auxiliaryUi.messageRenderers) {
+        delete obj.auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel;
+        delete obj.auxiliaryUi.messageRenderers.enforcementMessageViewModel;
       }
+
       return obj;
     }
 
-    ['ytInitialPlayerResponse', 'ytInitialData'].forEach((propName) => {
-      let _val = window[propName];
-      try {
-        Object.defineProperty(window, propName, {
-          configurable: true,
-          get() {
-            return _val;
-          },
-          set(newVal) {
-            _val = !isExtensionDisabledForSite ? deepStripYouTubeAds(newVal) : newVal;
-          }
-        });
-      } catch (e) {}
-    });
+    // Lọc nhẹ nhàng ytInitialPlayerResponse mà không phá vỡ tham chiếu gốc
+    let _ytPlayerResp = window.ytInitialPlayerResponse;
+    try {
+      Object.defineProperty(window, 'ytInitialPlayerResponse', {
+        configurable: true,
+        get() {
+          return _ytPlayerResp;
+        },
+        set(newVal) {
+          _ytPlayerResp = !isExtensionDisabledForSite ? safeCleanYouTubePlayerObject(newVal) : newVal;
+        }
+      });
+    } catch (e) {}
 
+    // Can thiệp JSON.parse có chọn lọc (chỉ chạm vào object có adPlacements/adSlots/playerAds)
     const origJsonParse = JSON.parse;
     JSON.parse = function (...args) {
       const parsed = origJsonParse.apply(this, args);
       if (!isExtensionDisabledForSite && parsed && typeof parsed === 'object') {
-        if (
-          parsed.adPlacements ||
-          parsed.adSlots ||
-          parsed.playerAds ||
-          parsed.contents ||
-          parsed.auxiliaryUi
-        ) {
-          deepStripYouTubeAds(parsed);
+        if (parsed.adPlacements || parsed.adSlots || parsed.playerAds || parsed.auxiliaryUi) {
+          safeCleanYouTubePlayerObject(parsed);
         }
       }
       return parsed;
     };
 
-    const prevFetch = window.fetch;
-    window.fetch = async function (...args) {
-      const response = await prevFetch.apply(this, args);
-      if (isExtensionDisabledForSite) return response;
-
-      try {
-        const reqUrl = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
-        if (
-          reqUrl.includes('/youtubei/v1/player') ||
-          reqUrl.includes('/youtubei/v1/next') ||
-          reqUrl.includes('/youtubei/v1/browse') ||
-          reqUrl.includes('/youtubei/v1/search')
-        ) {
-          const clone = response.clone();
-          const data = await clone.json();
-          if (data && typeof data === 'object') {
-            deepStripYouTubeAds(data);
-            return new Response(JSON.stringify(data), {
-              status: response.status,
-              statusText: response.statusText,
-              headers: response.headers
-            });
-          }
-        }
-      } catch (e) {}
-      return response;
-    };
-
     let lastLoggedYtAdTime = 0;
     let userPausedVideo = false;
+    let savedPlaybackRate = 1;
 
     document.addEventListener(
       'click',
@@ -427,11 +375,11 @@
       true
     );
 
-    // Vòng lặp siêu nhanh 50ms triệt tiêu quảng cáo & cảnh báo AdBlock YouTube tức thì
+    // Giám sát trình phát video & bỏ qua quảng cáo tức thì mà không ảnh hưởng luồng video chính
     setInterval(() => {
       if (isExtensionDisabledForSite) return;
 
-      // Xóa hộp thoại cảnh báo quét AdBlock của YouTube
+      // 1. Gỡ bỏ popup cảnh báo quét AdBlock của YouTube nếu xuất hiện
       const enforcementModal = document.querySelector(
         'ytd-enforcement-message-view-model, tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)'
       );
@@ -447,30 +395,45 @@
         reportBlockedToPopup('YouTube Anti-AdBlock Popup', 'Bypass Cảnh báo YT');
       }
 
-      // Tua qua ngay lập tức nếu có luồng quảng cáo lọt vào trình phát
+      // 2. Xử lý khi trình phát đang ở trạng thái chiếu quảng cáo
       const player = document.querySelector('#movie_player');
       const video = document.querySelector('video.html5-main-video');
 
-      if (player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'))) {
-        if (video && isFinite(video.duration) && video.duration > 0) {
+      if (player && video) {
+        const isAdPlaying =
+          player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting');
+
+        if (isAdPlaying) {
+          if (video.playbackRate < 16) {
+            savedPlaybackRate = video.playbackRate || 1;
+          }
           video.muted = true;
           video.playbackRate = 16;
-          video.currentTime = video.duration;
-        }
 
-        const skipBtns = document.querySelectorAll(
-          '.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, .ytp-ad-survey-answer-button'
-        );
-        skipBtns.forEach((btn) => btn.click());
+          if (isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.1) {
+            video.currentTime = video.duration;
+          }
 
-        const now = Date.now();
-        if (now - lastLoggedYtAdTime > 3000) {
-          lastLoggedYtAdTime = now;
-          reportBlockedToPopup('youtube.com (Video Ad)', 'Quảng cáo YouTube');
+          const skipBtns = document.querySelectorAll(
+            '.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, .ytp-ad-survey-answer-button'
+          );
+          skipBtns.forEach((btn) => btn.click());
+
+          const now = Date.now();
+          if (now - lastLoggedYtAdTime > 3000) {
+            lastLoggedYtAdTime = now;
+            reportBlockedToPopup('youtube.com (Video Ad)', 'Quảng cáo YouTube');
+          }
+        } else {
+          // Khôi phục lại âm thanh và tốc độ phát bình thường ngay khi quảng cáo kết thúc
+          if (video.playbackRate === 16) {
+            video.playbackRate = savedPlaybackRate || 1;
+            video.muted = false;
+          }
         }
       }
 
-      // Xóa các thẻ quảng cáo trên trang chủ / thanh bên YouTube
+      // 3. Xóa các thẻ banner quảng cáo trên giao diện YouTube
       document
         .querySelectorAll(
           'ytd-ad-slot-renderer, ytd-rich-item-renderer:has(ytd-ad-slot-renderer), ytd-banner-promo-renderer, ytd-statement-banner-renderer'
@@ -481,7 +444,7 @@
       if (overlayCloseBtn) {
         overlayCloseBtn.click();
       }
-    }, 50);
+    }, 80);
   }
 
   // =========================================================================
@@ -495,7 +458,6 @@
     });
   } catch (e) {}
 
-  // 3.1. Chặn điều hướng trang trực tiếp bằng location.assign / location.replace sang web quảng cáo
   try {
     const origAssign = window.location.assign.bind(window.location);
     const origReplace = window.location.replace.bind(window.location);
@@ -523,7 +485,6 @@
     };
   } catch (e) {}
 
-  // 3.2. Chặn window.open
   window.open = function (url, target, features) {
     if (isExtensionDisabledForSite || isTrustedAppContext()) {
       return originalWindowOpen.apply(this, arguments);
@@ -548,7 +509,6 @@
     return originalWindowOpen.apply(this, arguments);
   };
 
-  // 3.3. Chặn tạo thẻ <a> ảo và gọi .click() ngầm
   HTMLAnchorElement.prototype.click = function () {
     if (isExtensionDisabledForSite || isTrustedAppContext()) {
       return originalAnchorClick.apply(this, arguments);
@@ -568,12 +528,10 @@
     return originalAnchorClick.apply(this, arguments);
   };
 
-  // 3.4. Chặn cả pointerdown, mousedown và click vào lớp phủ vô hình hoặc link quảng cáo
   function interceptSuspiciousInteraction(e) {
     if (isExtensionDisabledForSite || isTrustedAppContext()) return;
     if (e.target.closest('#cc-adguard-toast')) return;
 
-    // Kiểm tra xem phần tử bị click có phải là lớp phủ vô hình đè toàn trang (Clickjacking) không
     const targetEl = e.target;
     if (targetEl && targetEl.nodeType === 1 && targetEl !== document.body && targetEl !== document.documentElement) {
       const style = window.getComputedStyle(targetEl);
@@ -625,7 +583,6 @@
     document.addEventListener(eventName, interceptSuspiciousInteraction, true);
   });
 
-  // 3.5. Quét & tiêu diệt động các popup, banner, iframe quảng cáo chèn sau khi tải trang
   const domCleaner = new MutationObserver((mutations) => {
     if (isExtensionDisabledForSite || isTrustedAppContext()) return;
 
@@ -633,21 +590,18 @@
       for (const node of mutation.addedNodes) {
         if (node.nodeType !== 1) continue;
 
-        // Chặn script quảng cáo nhúng động
         if (node.tagName === 'SCRIPT' && node.src && isSuspiciousOrAd(node.src)) {
           reportBlockedToPopup(node.src, 'Script QC động');
           node.remove();
           continue;
         }
 
-        // Chặn iframe quảng cáo ngoài trang
         if (node.tagName === 'IFRAME' && node.src && isSuspiciousOrAd(node.src)) {
           reportBlockedToPopup(node.src, 'Iframe quảng cáo');
           node.remove();
           continue;
         }
 
-        // Diệt thẻ <a> hoặc <div> lớp phủ vô hình chèn đè lên player
         if (node.tagName === 'A' && node.href && isSuspiciousOrAd(node.href)) {
           const rect = node.getBoundingClientRect();
           if (rect.width > 300 && rect.height > 200 && !node.textContent.trim()) {
