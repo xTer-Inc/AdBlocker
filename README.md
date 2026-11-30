@@ -4,9 +4,9 @@
 
 # AdBlocker by xTer-Inc
 
-**Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, chặn quảng cáo YouTube siêu mạnh, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
+**Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, chặn quảng cáo YouTube an toàn không lỗi trình phát, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
 
-[![Version](https://img.shields.io/badge/Version-1.1.0.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
+[![Version](https://img.shields.io/badge/Version-1.2.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
 [![Manifest](https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Browser](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20C%E1%BB%91c%20C%E1%BB%91c%20%7C%20Brave-Supported-f59e0b?style=for-the-badge)](#)
 [![GitHub](https://img.shields.io/badge/GitHub-xTer--Inc-0f172a?style=for-the-badge&logo=github)](https://github.com/xTer-Inc)
@@ -24,22 +24,22 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 
 ---
 
-## 🆕 Có gì mới trong phiên bản `1.1.0.0`?
+## 🆕 Có gì mới trong phiên bản `1.2.0`?
 
+- 🔧 **Sửa triệt để lỗi YouTube không hiển thị video (`Error 282054944`):**
+  - Bảo toàn tính toàn vẹn của luồng phản hồi `fetch` và dữ liệu giải mã video (`streamingData`, `adBreakHeartbeatParams`) của trình phát YouTube, loại bỏ hoàn toàn tình trạng lỗi không tải được video.
+  - Tự động khôi phục âm thanh và tốc độ phát gốc ngay sau khi tua qua luồng quảng cáo.
 - 🛡️ **Diệt lớp phủ Clickjacking & Chống nhảy tab cá độ toàn trang (`animevietsub.zone` & các web phim/anime):**
   - Can thiệp ngay ở pha `pointerdown` / `mousedown` / `click` để phát hiện và tiêu hủy tức thì các lớp phủ `<div>`/`<a>` vô hình (`opacity: 0`, `z-index` cao) đè lên trình phát video.
   - Chặn đứng hành vi ép chuyển hướng bằng `window.location.assign()` và `window.location.replace()` sang các trang cá độ/nhà cái.
-  - Mở rộng 20 bộ quy tắc chặn mạng quảng cáo phổ biến trên web phim, anime và truyện (`popads`, `exoclick`, `adsterra`, `propellerads`, `clickadu`, `hilltopads`, `monetag`, `mgid`...).
-- 🎬 **Nâng cấp chặn quảng cáo YouTube siêu mạnh:**
-  - Quét đệ quy cấu trúc JSON (`ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse`) để xóa sạch `adPlacements`, `adSlots`, `playerAds` và `enforcementMessageViewModel` trước khi trình phát khởi tạo.
-  - Tăng tốc vòng lặp giám sát trình phát lên **50ms**, tự động tua nhanh tối đa và bấm bỏ qua nếu có luồng quảng cáo lọt qua.
-- 🕵️ **Anti-AdBlock Bypass Engine:** Giả lập phản hồi `HTTP 200 OK` cho các request thăm dò quảng cáo, giả lập `window.adsbygoogle` và bảo vệ kích thước DOM của các phần tử mồi nhử (Bait Elements) để qua mặt hệ thống phát hiện AdBlock của YouTube và các website.
+- 🕵️ **Anti-AdBlock Bypass Engine:** Giả lập phản hồi `HTTP 200 OK` cho các request thăm dò quảng cáo, giả lập `window.adsbygoogle` và bảo vệ kích thước DOM của các phần tử mồi nhử (Bait Elements) để qua mặt hệ thống phát hiện AdBlock.
 
 ---
 
 ## ✨ Tính năng nổi bật
 
 - 🌐 **Hoạt động trên mọi trang web (`<all_urls>`):** Bảo vệ toàn diện trên tất cả các tên miền bạn truy cập, kèm công tắc bật/tắt linh hoạt cho từng trang.
+- 🎬 **Chặn quảng cáo YouTube mượt mà:** Lọc bỏ `adPlacements`, `adSlots`, `playerAds` trong dữ liệu khởi tạo và tự động bỏ qua quảng cáo video mà không làm gián đoạn luồng phát chính.
 - 📞 **Tương thích hoàn hảo với Facebook / Messenger Video Call:** Tự động nhận diện và miễn trừ kiểm soát pop-up trên `facebook.com` và `messenger.com`, đảm bảo gọi video (`facebook.com/messages/`) hoạt động bình thường.
 - 🚀 **Chặn tận gốc ở tầng mạng (`declarativeNetRequest`):** Triệt tiêu 20 nhóm mạng quảng cáo, tracker và mã nhúng popunder ngay từ trước khi trình duyệt tải về.
 - 🎨 **Dọn dẹp giao diện sạch sẽ:** Tự động ẩn các vùng chứa banner đầu trang, banner chân trang (catfish), khung quảng cáo YouTube/Google Ads và textlink rác mà không để lại khoảng trống thừa.
@@ -60,7 +60,7 @@ AdBlocker-by-xTer-Inc/
 ├── manifest.json                        # Cấu hình lõi Extension (Manifest V3, quyền hạn & icons)
 ├── rules.json                           # 20 quy tắc chặn mạng quảng cáo & popunder ở tầng mạng
 ├── background.js                        # Service Worker quản lý ngoại lệ theo domain, nhật ký & Badge
-├── inject.js                            # Lõi Anti-AdBlock Bypass, YouTube Super Shield, diệt Clickjacking & Toast UI
+├── inject.js                            # Lõi Anti-AdBlock Bypass, YouTube Ad Shield, diệt Clickjacking & Toast UI
 ├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & log về Storage
 ├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube, Catfish, Bait Elements & Toast
 ├── popup.html                           # Giao diện bảng điều khiển, công tắc Bật/Tắt & danh sách chi tiết
@@ -85,7 +85,7 @@ graph LR
 ```
 
 1. **Tầng mạng (`rules.json`):** Sử dụng API `declarativeNetRequest` của Manifest V3 để chặn 20 nhóm mạng quảng cáo và popunder phổ biến với mức tiêu thụ tài nguyên gần như bằng 0.
-2. **Tầng vượt quét & Diệt Clickjacking (`inject.js` & `content.css`):** Giả lập phản hồi `200 OK` cho các script thăm dò quảng cáo, giữ nguyên kích thước DOM của thẻ mồi nhử, xóa bỏ `enforcementMessageViewModel` của YouTube và tiêu hủy các lớp phủ vô hình chặn cú nhấp chuột trên web phim/anime.
+2. **Tầng vượt quét & Diệt Clickjacking (`inject.js` & `content.css`):** Giả lập phản hồi `200 OK` cho các script thăm dò quảng cáo bên ngoài, giữ nguyên kích thước DOM của thẻ mồi nhử, xóa bỏ `enforcementMessageViewModel` của YouTube và tiêu hủy các lớp phủ vô hình chặn cú nhấp chuột trên web phim/anime.
 3. **Đồng bộ & Quản lý theo trang (`bridge.js` & `background.js`):** Mọi lượt chặn đều được gửi qua cầu nối `ISOLATED` world về `chrome.storage.local` (lưu tối đa 200 mục gần nhất). Khi người dùng gạt tắt extension trên một trang web, `background.js` tự động cập nhật `dynamicRules` để miễn trừ hoàn toàn trang web đó.
 
 ---
