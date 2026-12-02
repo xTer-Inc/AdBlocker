@@ -4,9 +4,9 @@
 
 # AdBlocker by xTer-Inc
 
-**Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, tự động bỏ qua quảng cáo YouTube tức thì không cần bấm Skip, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
+**Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, bỏ qua quảng cáo YouTube mượt mà không xoáy buffering và tự động phát video chính, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
 
-[![Version](https://img.shields.io/badge/Version-1.3.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
+[![Version](https://img.shields.io/badge/Version-1.4.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
 [![Manifest](https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Browser](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20C%E1%BB%91c%20C%E1%BB%91c%20%7C%20Brave-Supported-f59e0b?style=for-the-badge)](#)
 [![GitHub](https://img.shields.io/badge/GitHub-xTer--Inc-0f172a?style=for-the-badge&logo=github)](https://github.com/xTer-Inc)
@@ -18,19 +18,19 @@
 
 ## 📖 Tổng quan
 
-**AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) hiệu năng cao dành cho các trình duyệt nhân Chromium. Tiện ích hoạt động trên **tất cả các trang web**, giúp loại bỏ triệt để banner quảng cáo, tự động bỏ qua quảng cáo video YouTube tức thì mà không làm hỏng trình phát, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn các kịch bản bật tab quảng cáo ngầm (**Popunder / Auto-Redirect**) đồng thời qua mặt các cơ chế quét trình chặn quảng cáo (**Anti-AdBlock**).
+**AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) hiệu năng cao dành cho các trình duyệt nhân Chromium. Tiện ích hoạt động trên **tất cả các trang web**, giúp loại bỏ triệt để banner quảng cáo, tự động bỏ qua quảng cáo video YouTube mượt mà không làm kẹt trình phát, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn các kịch bản bật tab quảng cáo ngầm (**Popunder / Auto-Redirect**) đồng thời qua mặt các cơ chế quét trình chặn quảng cáo (**Anti-AdBlock**).
 
 Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng trang (`window.confirm`), tiện ích áp dụng cơ chế **thông báo nổi không chặn luồng (Non-blocking Toast)** ở góc màn hình tương tự trình duyệt Cốc Cốc, đảm bảo trải nghiệm duyệt web mượt mà, không bị gián đoạn.
 
 ---
 
-## 🆕 Có gì mới trong phiên bản `1.3.0`?
+## 🆕 Có gì mới trong phiên bản `1.4.0`?
 
-- ⚡ **Tự động bỏ qua quảng cáo YouTube tức thì — Không cần chờ bấm nút Skip (`Zero-Click Skip`):**
-  - Kết hợp vòng lặp `requestAnimationFrame` và `MutationObserver` phản ứng tức thì ngay khoảnh khắc trình phát chuyển sang luồng quảng cáo.
-  - Tự động tua thẳng tới điểm kết thúc quảng cáo (`currentTime = duration`, kể cả quảng cáo không có nút Skip), tự động kích hoạt chuỗi sự kiện chuột với tọa độ thật vào toàn bộ các biến thể nút Skip mới nhất của YouTube, ẩn lớp phủ quảng cáo và khôi phục nguyên trạng âm thanh/tốc độ phát gốc.
-  - Bảo toàn 100% tính toàn vẹn dữ liệu giải mã luồng phát của YouTube (`0%` nguy cơ gặp lỗi `282054944`).
-- 🚀 **Mở rộng lên 25 bộ quy tắc chặn mạng (`rules.json`):** Bổ sung thêm các mạng quảng cáo và popunder quốc tế (`adsco.re`, `acscdn`, `onclkds`, `trafficjunky`, `juicyads`...).
+- ⚡ **Cơ chế bỏ qua quảng cáo YouTube chuẩn MSE (`MSE-Safe Ad Skipper`):**
+  - Khắc phục hoàn toàn hiện tượng xoáy vòng tròn tải liên tục (buffering loop) và đứng khung hình khi tua quảng cáo.
+  - Chỉ tua 1 lần khi luồng media đã nạp đủ buffer (`readyState >= 2`), sử dụng tốc độ tua tối đa ổn định của Chromium (`8x`), tự động nhấn nút **Bỏ qua (Skip)** ngay khi xuất hiện và tự động phát tiếp video chính mà không cần thao tác bấm tay.
+  - Giữ nguyên 100% tính toàn vẹn dữ liệu mạng của YouTube (`0%` lỗi `282054944`).
+- 🚀 **25 bộ quy tắc chặn mạng (`rules.json`):** Triệt tiêu tận gốc các mạng quảng cáo và popunder phổ biến ngay ở tầng mạng.
 - 🛡️ **Diệt lớp phủ Clickjacking & Chống nhảy tab cá độ toàn trang (`animevietsub.zone` & các web phim/anime):** Tiêu hủy các lớp phủ vô hình đè lên trình phát video và chặn đứng hành vi ép chuyển hướng qua `location.assign` / `location.replace`.
 
 ---
@@ -38,7 +38,7 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 ## ✨ Tính năng nổi bật
 
 - 🌐 **Hoạt động trên mọi trang web (`<all_urls>`):** Bảo vệ toàn diện trên tất cả các tên miền bạn truy cập, kèm công tắc bật/tắt linh hoạt cho từng trang.
-- 🎬 **Chặn quảng cáo YouTube mượt mà:** Tự động bỏ qua quảng cáo video YouTube trong tích tắc không cần thao tác tay và dọn dẹp sạch banner quảng cáo trên trang chủ.
+- 🎬 **Chặn quảng cáo YouTube mượt mà:** Tự động bỏ qua quảng cáo video YouTube, tự động phát video chính sau khi qua quảng cáo và dọn dẹp sạch banner quảng cáo trên trang chủ.
 - 📞 **Tương thích hoàn hảo với Facebook / Messenger Video Call:** Tự động nhận diện và miễn trừ kiểm soát pop-up trên `facebook.com` và `messenger.com`, đảm bảo gọi video (`facebook.com/messages/`) hoạt động bình thường.
 - 🚀 **Chặn tận gốc ở tầng mạng (`declarativeNetRequest`):** Triệt tiêu 25 nhóm mạng quảng cáo, tracker và mã nhúng popunder ngay từ trước khi trình duyệt tải về.
 - 🎨 **Dọn dẹp giao diện sạch sẽ:** Tự động ẩn các vùng chứa banner đầu trang, banner chân trang (catfish), khung quảng cáo YouTube/Google Ads và textlink rác mà không để lại khoảng trống thừa.
@@ -59,33 +59,13 @@ AdBlocker-by-xTer-Inc/
 ├── manifest.json                        # Cấu hình lõi Extension (Manifest V3, quyền hạn & icons)
 ├── rules.json                           # 25 quy tắc chặn mạng quảng cáo & popunder ở tầng mạng
 ├── background.js                        # Service Worker quản lý ngoại lệ theo domain, nhật ký & Badge
-├── inject.js                            # Lõi YouTube Instant Skipper, diệt Clickjacking, Anti-AdBlock & Toast UI
+├── inject.js                            # Lõi YouTube MSE-Safe Skipper, diệt Clickjacking, Anti-AdBlock & Toast UI
 ├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & log về Storage
 ├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube, Catfish, Bait Elements & Toast
 ├── popup.html                           # Giao diện bảng điều khiển, công tắc Bật/Tắt & danh sách chi tiết
 ├── popup.js                             # Logic xử lý công tắc theo trang, thống kê & lọc nhật ký trên Popup
 └── README.md                            # Tài liệu hướng dẫn dự án
 ```
-
----
-
-## ⚙️ Kiến trúc & Cơ chế hoạt động
-
-```mermaid
-graph LR
-    A[Trang Web / YouTube tải] --> B{Trang có bị tắt?}
-    B -- Đã tắt trên Popup --> C[Cho phép hoạt động bình thường]
-    B -- Đang bật --> D[Tầng mạng: rules.json]
-    D --> E[Tầng DOM & JS: inject.js]
-    E --> F[YouTube Instant Skipper + Diệt Clickjacking]
-    F --> G[Anti-AdBlock Bypass / Chặn Popunder]
-    G --> H[bridge.js gửi log qua postMessage]
-    H --> I[background.js lưu Storage & Cập nhật Badge]
-```
-
-1. **Tầng mạng (`rules.json`):** Sử dụng API `declarativeNetRequest` của Manifest V3 để chặn 25 nhóm mạng quảng cáo và popunder phổ biến với mức tiêu thụ tài nguyên gần như bằng 0.
-2. **Tầng trình phát & Diệt Clickjacking (`inject.js` & `content.css`):** Tự động tua qua quảng cáo YouTube và gửi sự kiện nhấn nút Skip tức thì ở tầng khung hình `<video>`, giữ nguyên tính toàn vẹn luồng dữ liệu chính, đồng thời tiêu hủy các lớp phủ vô hình chặn cú nhấp chuột trên web phim/anime.
-3. **Đồng bộ & Quản lý theo trang (`bridge.js` & `background.js`):** Mọi lượt chặn đều được gửi qua cầu nối `ISOLATED` world về `chrome.storage.local` (lưu tối đa 200 mục gần nhất). Khi người dùng gạt tắt extension trên một trang web, `background.js` tự động cập nhật `dynamicRules` để miễn trừ hoàn toàn trang web đó.
 
 ---
 
