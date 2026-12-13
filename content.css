@@ -1,4 +1,24 @@
-/* Chỉ áp dụng ẩn quảng cáo khi trang web KHÔNG bị người dùng tắt extension */
+/* =========================================================================
+   CHẾ ĐỘ TỐI CHO TRANG WEB (WEB DARK MODE) - GIỮ NGUYÊN MÀU ẢNH & VIDEO
+   ========================================================================= */
+html.xter-web-dark-mode {
+  filter: invert(90%) hue-rotate(180deg) !important;
+  background-color: #111111 !important;
+}
+
+html.xter-web-dark-mode img,
+html.xter-web-dark-mode video,
+html.xter-web-dark-mode picture,
+html.xter-web-dark-mode canvas,
+html.xter-web-dark-mode iframe,
+html.xter-web-dark-mode [style*="background-image"],
+html.xter-web-dark-mode #cc-adguard-toast {
+  filter: invert(100%) hue-rotate(180deg) !important;
+}
+
+/* =========================================================================
+   CHẶN KHUNG QUẢNG CÁO TRÊN MỌI TRANG WEB (KHI EXTENSION ĐANG BẬT)
+   ========================================================================= */
 html:not(.xter-adguard-disabled) #top-banner-info-container,
 html:not(.xter-adguard-disabled) #catfish-banner-info-container,
 html:not(.xter-adguard-disabled) #ad_info,
@@ -37,6 +57,9 @@ html:not(.xter-adguard-disabled) a[href*="new88"],
 html:not(.xter-adguard-disabled) a[href*="hi88"],
 html:not(.xter-adguard-disabled) a[href*="shbet"],
 html:not(.xter-adguard-disabled) a[href*="f8bet"],
+html:not(.xter-adguard-disabled) a[href*="okvip"],
+html:not(.xter-adguard-disabled) a[href*="bet88"],
+html:not(.xter-adguard-disabled) a[href*="i9bet"],
 /* Dọn dẹp banner quảng cáo & hộp thoại cảnh báo AdBlock trên YouTube */
 html:not(.xter-adguard-disabled) ytd-ad-slot-renderer,
 html:not(.xter-adguard-disabled) ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
