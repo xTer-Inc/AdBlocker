@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AdBlocker by xTer-Inc",
-  "version": "1.4.0",
-  "description": "Chặn quảng cáo cực mạnh trên mọi trang web, bỏ qua quảng cáo YouTube mượt mà không xoáy buffering và tự động phát video chính, diệt clickjacking/popunder kiểu Cốc Cốc.",
+  "version": "1.5.0",
+  "description": "Chặn quảng cáo cực mạnh trên mọi trang web, loại bỏ quảng cáo YouTube tận gốc không đứng hình, giao diện Sáng/Tối và tàng hình trước mọi bộ quét Anti-AdBlock.",
   "icons": {
     "16": "Glossy xTer Inc Ad Block Shield.png",
     "32": "Glossy xTer Inc Ad Block Shield.png",
