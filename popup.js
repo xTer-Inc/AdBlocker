@@ -11,14 +11,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterBtns = document.querySelectorAll('.tab-btn');
   const githubBtn = document.getElementById('githubBtn');
   const facebookBtn = document.getElementById('facebookBtn');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const sunIcon = document.getElementById('sunIcon');
+  const moonIcon = document.getElementById('moonIcon');
 
   let activeTabId = null;
   let cleanHostname = '';
   let allLogs = [];
   let currentFilter = 'tab';
   let isExpanded = false;
+  let currentTheme = 'dark';
 
-  // Mở trang Facebook trong tab mới
+  function applyTheme(theme) {
+    currentTheme = theme;
+    if (theme === 'light') {
+      document.body.classList.add('light-mode');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+      themeToggleBtn.title = 'Đang dùng chế độ Sáng (Nhấn để chuyển Tối)';
+    } else {
+      document.body.classList.remove('light-mode');
+      sunIcon.style.display = 'block';
+      moonIcon.style.display = 'none';
+      themeToggleBtn.title = 'Đang dùng chế độ Tối (Nhấn để chuyển Sáng)';
+    }
+  }
+
+  // Khởi tạo giao diện Sáng / Tối từ storage
+  chrome.storage.local.get({ popupTheme: 'dark' }, (data) => {
+    applyTheme(data.popupTheme || 'dark');
+  });
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      chrome.storage.local.set({ popupTheme: nextTheme });
+    });
+  }
+
   if (facebookBtn) {
     facebookBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -26,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Mở trang GitHub trong tab mới
   if (githubBtn) {
     githubBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -45,7 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Lấy thông tin tab đang mở
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const activeTab = tabs[0];
     if (activeTab) {
@@ -85,7 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Sự kiện gạt Bật/Tắt cho trang web hiện tại
   siteToggleSwitch.addEventListener('change', () => {
     if (!cleanHostname) return;
     const isEnabled = siteToggleSwitch.checked;
