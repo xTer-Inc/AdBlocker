@@ -4,9 +4,9 @@
 
 # AdBlocker by xTer-Inc
 
-**Tiện ích mở rộng chặn quảng cáo hiệu năng cao cho trình duyệt nhân Chromium: triệt tiêu quảng cáo YouTube tận gốc không đứng hình, chuyển đổi giao diện Sáng/Tối linh hoạt, diệt Clickjacking/Popunder và tàng hình trước mọi hệ thống Anti-AdBlock.**
+**Siêu cấp tiện ích mở rộng chặn quảng cáo đa tầng cho trình duyệt nhân Chromium: triệt tiêu quảng cáo YouTube tận gốc, mở menu tài khoản mượt mà không xung đột UI, bật chế độ tối riêng cho từng trang web và tàng hình trước mọi hệ thống Anti-AdBlock.**
 
-[![Version](https://img.shields.io/badge/Version-1.5.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
+[![Version](https://img.shields.io/badge/Version-1.5.1-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
 [![Manifest](https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Browser](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20C%E1%BB%91c%20C%E1%BB%91c%20%7C%20Brave-Supported-f59e0b?style=for-the-badge)](#)
 [![GitHub](https://img.shields.io/badge/GitHub-xTer--Inc-0f172a?style=for-the-badge&logo=github)](https://github.com/xTer-Inc)
@@ -20,31 +20,29 @@
 
 **AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) chuẩn **Manifest V3** hoạt động trên toàn bộ trang web (`<all_urls>`). Tiện ích kết hợp 3 tầng phòng thủ độc lập:
 
-1. **Tầng mạng (`declarativeNetRequest`):** Chặn 25 nhóm máy chủ quảng cáo, tracker và popunder trước khi trình duyệt tải tài nguyên.
-2. **Tầng dữ liệu & DOM (`MAIN World Injection`):** Gỡ bỏ luồng quảng cáo trực tiếp từ dữ liệu API của YouTube, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn mở tab quảng cáo ngầm (**Popunder**).
+1. **Tầng mạng (`declarativeNetRequest`):** Chặn 40 nhóm máy chủ quảng cáo, tracker và popunder trước khi trình duyệt tải tài nguyên.
+2. **Tầng dữ liệu & DOM (`MAIN World Injection`):** Gỡ bỏ luồng quảng cáo trực tiếp từ dữ liệu API của YouTube, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn mở tab quảng cáo ngầm (**Popunder**) mà vẫn bảo vệ trọn vẹn các nút điều hướng tài khoản trên website.
 3. **Tầng ngụy trang tàng hình (`Stealth Anti-AdBlock`):** Đánh lừa toàn diện các thuật toán quét trình chặn quảng cáo trên các trang báo, phim và dịch vụ trực tuyến.
 
 ---
 
-## 🆕 Có gì mới trong phiên bản `1.5.0`?
+## 🆕 Có gì mới trong phiên bản `1.5.1`?
 
-- 🎬 **Triệt tiêu quảng cáo YouTube tận gốc & Sửa dứt điểm lỗi đứng yên ở cuối quảng cáo:**
-  - Can thiệp trực tiếp vào dữ liệu khởi tạo (`ytInitialPlayerResponse`, `JSON.parse`, `Response.prototype.json`) để gỡ bỏ hoàn toàn các khóa quảng cáo (`adPlacements`, `adSlots`, `playerAds`) trước khi trình phát kịp nạp quảng cáo.
-  - Bổ sung cơ chế kích hoạt sự kiện `ended` hợp lệ và API chuyển luồng nội bộ của trình phát khi gặp quảng cáo dự phòng, giải quyết hoàn toàn hiện tượng tua tới điểm cuối quảng cáo nhưng video bị đứng yên.
-- 🌗 **Chế độ Sáng / Tối (Light / Dark Mode) trên Popup:**
-  - Tích hợp nút chuyển đổi nhanh **☀️ / 🌙** ngay trên thanh tiêu đề của Popup.
-  - Trạng thái giao diện được lưu tự động và đồng bộ với cả thanh thông báo nổi (Toast) trên các trang web.
-- 🥷 **Cơ chế Stealth Anti-AdBlock Bypass thế hệ mới (Chống phát hiện tuyệt đối):**
-  - **Ngụy trang `Function.prototype.toString`:** Che giấu toàn bộ các hàm gốc bị ghi đè (`fetch`, `XMLHttpRequest`, `JSON.parse`, `window.open`, `getComputedStyle`, `getBoundingClientRect`), luôn trả về `[native code]` khi trang web kiểm tra chữ ký hàm.
-  - **Đánh lừa kiểm tra hiển thị (`getComputedStyle` & `getBoundingClientRect`):** Các phần tử mồi nhử (`adsbox`, `ad-banner`, `pub_300x250`) luôn báo cáo trạng thái hiển thị hợp lệ (`display: block`, `visibility: visible`, kích thước `300x250`) đối với script kiểm tra của website.
-  - **Giả lập SDK quảng cáo hoàn chỉnh:** Mô phỏng đầy đủ `window.adsbygoogle`, `window.googletag` (GPT) và trả về phản hồi `200 OK` cho các yêu cầu thăm dò file script quảng cáo.
+- 👤 **Khắc phục triệt để lỗi bấm vào logo hồ sơ / avatar không hiện menu:**
+  - Tích hợp bộ nhận diện thông minh các thành phần giao diện hợp lệ (`header`, `nav`, `dropdown`, `avatar`, `user-menu`, `role="menu"`), đảm bảo mọi thao tác bấm xem hồ sơ, lịch sử, cài đặt trên trang web hoạt động mượt mà mà không cần tắt Extension.
+- 🌙 **Bổ sung công tắc Chế độ Tối riêng cho trang web (`Web Dark Mode`):**
+  - Cho phép bật/tắt chế độ nền tối cho từng trang web cụ thể ngay trên bảng điều khiển mà **không làm ảnh hưởng** tới giao diện Sáng/Tối của bản thân Extension Popup.
+  - Tự động bảo toàn màu sắc gốc của hình ảnh, video và trình phát đa phương tiện (không bị âm bản).
+- 🚀 **Nâng cấp bộ lọc siêu cấp 40 quy tắc tầng mạng & chống gài bẫy `body.onclick`:**
+  - Mở rộng bộ quy tắc `rules.json` lên 40 mạng quảng cáo, tự động gỡ bỏ các bẫy chuyển hướng gài trực tiếp trên thẻ `<body>` và chặn `navigator.sendBeacon` theo dõi hành vi.
 
 ---
 
 ## ✨ Tính năng nổi bật
 
 - 🌐 **Bảo vệ toàn diện & Công tắc theo từng trang:** Gạt Bật/Tắt nhanh riêng cho từng tên miền ngay trên Popup, tự động lưu ngoại lệ tầng mạng và tải lại trang.
-- 📞 **Tương thích hoàn hảo với ứng dụng gọi video:** Miễn trừ thông minh trên `facebook.com`, `messenger.com`, `meet.google.com`, `zalo.me`, `discord.com` để các cửa sổ gọi video hoạt động bình thường.
+- 🎬 **Triệt tiêu quảng cáo YouTube tận gốc:** Gỡ bỏ dữ liệu quảng cáo từ JSON Player Response trước khi trình phát nạp quảng cáo và tự động chuyển luồng mượt mà không đứng hình.
+- 🥷 **Stealth Anti-AdBlock Bypass:** Ngụy trang `Function.prototype.toString`, `getComputedStyle`, `getBoundingClientRect` và giả lập SDK `adsbygoogle` / `googletag` để vượt qua các thông báo yêu cầu tắt AdBlock.
 - 🔔 **Thông báo nổi không chặn luồng kiểu Cốc Cốc:** Hiển thị thanh thông báo nhỏ gọn ở góc trên bên phải trong 8 giây khi chặn chuyển hướng lạ, cho phép bấm **Cho phép trên trang này** theo phiên (`sessionStorage`).
 - 📊 **Thống kê & Nhật ký chi tiết:** Hiển thị bộ đếm thời gian thực trên biểu tượng Extension (**Badge**) và danh sách chi tiết từng URL quảng cáo đã chặn theo tab hoặc toàn bộ trình duyệt.
 
@@ -56,13 +54,13 @@
 AdBlocker-by-xTer-Inc/
 ├── Glossy xTer Inc Ad Block Shield.png  # Biểu tượng (Icon/Logo) của Extension
 ├── manifest.json                        # Cấu hình lõi Extension (Manifest V3)
-├── rules.json                           # 25 quy tắc chặn quảng cáo & popunder ở tầng mạng
+├── rules.json                           # 40 quy tắc chặn quảng cáo & popunder ở tầng mạng
 ├── background.js                        # Service Worker quản lý ngoại lệ domain, nhật ký & Badge
-├── inject.js                            # Lõi lọc QC YouTube, Stealth Anti-AdBlock & diệt Clickjacking
-├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & giao diện
-├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube & giao diện Toast Sáng/Tối
-├── popup.html                           # Giao diện bảng điều khiển hỗ trợ Dark/Light Mode
-├── popup.js                             # Logic xử lý chuyển giao diện, công tắc trang & nhật ký
+├── inject.js                            # Lõi lọc QC YouTube, bảo vệ UI menu, Stealth Anti-AdBlock
+├── bridge.js                            # Cầu nối ISOLATED world đồng bộ Bật/Tắt & Web Dark Mode
+├── content.css                          # CSS ẩn khung quảng cáo & bộ lọc Web Dark Mode
+├── popup.html                           # Giao diện bảng điều khiển tách biệt Popup Theme & Web Dark Mode
+├── popup.js                             # Logic xử lý công tắc trang, Web Dark Mode & nhật ký
 └── README.md                            # Tài liệu hướng dẫn cài đặt và sử dụng
 ```
 
@@ -86,7 +84,7 @@ AdBlocker-by-xTer-Inc/
    - Nhấn nút **Tải tiện ích đã giải nén (Load unpacked)** ở góc trên bên trái.
    - Chọn thư mục chứa toàn bộ các file mã nguồn **AdBlocker by xTer-Inc**.
 5. **Ghim lên thanh công cụ:**
-   - Nhấn vào biểu tượng mảnh ghép (**Extensions**) trên thanh địa chỉ và chọn **Ghim (Pin)** bên cạnh **AdBlocker by xTer-Inc** để dễ dàng bật/tắt theo từng trang web và chuyển đổi chế độ Sáng/Tối.
+   - Nhấn vào biểu tượng mảnh ghép (**Extensions**) trên thanh địa chỉ và chọn **Ghim (Pin)** bên cạnh **AdBlocker by xTer-Inc** để dễ dàng bật/tắt chặn quảng cáo hoặc bật chế độ tối cho từng trang web.
 
 ---
 
