@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentHostEl = document.getElementById('currentHost');
   const siteStatusTextEl = document.getElementById('siteStatusText');
   const siteToggleSwitch = document.getElementById('siteToggleSwitch');
+  const webDarkToggleSwitch = document.getElementById('webDarkToggleSwitch');
+  const webDarkStatusTextEl = document.getElementById('webDarkStatusText');
   const tabBlockedCountEl = document.getElementById('tabBlockedCount');
   const totalBlockedCountEl = document.getElementById('totalBlockedCount');
   const toggleDetailsBtn = document.getElementById('toggleDetailsBtn');
@@ -22,30 +24,30 @@ document.addEventListener('DOMContentLoaded', () => {
   let isExpanded = false;
   let currentTheme = 'dark';
 
-  function applyTheme(theme) {
+  // Giao diện Sáng / Tối của riêng Extension Popup (độc lập với Web Dark Mode)
+  function applyPopupTheme(theme) {
     currentTheme = theme;
     if (theme === 'light') {
       document.body.classList.add('light-mode');
       sunIcon.style.display = 'none';
       moonIcon.style.display = 'block';
-      themeToggleBtn.title = 'Đang dùng chế độ Sáng (Nhấn để chuyển Tối)';
+      themeToggleBtn.title = 'Popup đang ở chế độ Sáng (Nhấn để chuyển Tối)';
     } else {
       document.body.classList.remove('light-mode');
       sunIcon.style.display = 'block';
       moonIcon.style.display = 'none';
-      themeToggleBtn.title = 'Đang dùng chế độ Tối (Nhấn để chuyển Sáng)';
+      themeToggleBtn.title = 'Popup đang ở chế độ Tối (Nhấn để chuyển Sáng)';
     }
   }
 
-  // Khởi tạo giao diện Sáng / Tối từ storage
   chrome.storage.local.get({ popupTheme: 'dark' }, (data) => {
-    applyTheme(data.popupTheme || 'dark');
+    applyPopupTheme(data.popupTheme || 'dark');
   });
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme);
+      applyPopupTheme(nextTheme);
       chrome.storage.local.set({ popupTheme: nextTheme });
     });
   }
@@ -75,6 +77,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function updateWebDarkUI(isWebDark) {
+    webDarkToggleSwitch.checked = isWebDark;
+    if (isWebDark) {
+      webDarkStatusTextEl.textContent = 'Đã bật chế độ Tối cho trang web này';
+      webDarkStatusTextEl.classList.add('active');
+    } else {
+      webDarkStatusTextEl.textContent = 'Đang dùng giao diện gốc của web';
+      webDarkStatusTextEl.classList.remove('active');
+    }
+  }
+
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const activeTab = tabs[0];
     if (activeTab) {
@@ -87,21 +100,24 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           currentHostEl.textContent = 'Trang hệ thống trình duyệt';
           siteToggleSwitch.disabled = true;
+          webDarkToggleSwitch.disabled = true;
           siteStatusTextEl.textContent = 'Không áp dụng trên trang hệ thống';
         }
       } catch (e) {
         currentHostEl.textContent = 'Trang hệ thống';
         siteToggleSwitch.disabled = true;
+        webDarkToggleSwitch.disabled = true;
       }
     }
 
-    chrome.storage.local.get({ blockedLogs: [], disabledDomains: [] }, (data) => {
+    chrome.storage.local.get({ blockedLogs: [], disabledDomains: [], darkModeDomains: [] }, (data) => {
       allLogs = data.blockedLogs || [];
       const disabledDomains = data.disabledDomains || [];
+      const darkModeDomains = data.darkModeDomains || [];
 
       if (cleanHostname) {
-        const isEnabled = !disabledDomains.includes(cleanHostname);
-        updateSwitchUI(isEnabled);
+        updateSwitchUI(!disabledDomains.includes(cleanHostname));
+        updateWebDarkUI(darkModeDomains.includes(cleanHostname));
       }
 
       const tabLogs = allLogs.filter(item => item.tabId === activeTabId);
@@ -114,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Sự kiện gạt Bật/Tắt chặn quảng cáo cho trang web hiện tại
   siteToggleSwitch.addEventListener('change', () => {
     if (!cleanHostname) return;
     const isEnabled = siteToggleSwitch.checked;
@@ -142,6 +159,28 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           chrome.tabs.reload(activeTabId);
         }
+      });
+    });
+  });
+
+  // Sự kiện gạt Bật/Tắt chế độ tối cho trang web hiện tại (áp dụng tức thì không cần reload)
+  webDarkToggleSwitch.addEventListener('change', () => {
+    if (!cleanHostname) return;
+    const isWebDark = webDarkToggleSwitch.checked;
+
+    chrome.storage.local.get({ darkModeDomains: [] }, (data) => {
+      let darkModeDomains = data.darkModeDomains || [];
+
+      if (isWebDark) {
+        if (!darkModeDomains.includes(cleanHostname)) {
+          darkModeDomains.push(cleanHostname);
+        }
+      } else {
+        darkModeDomains = darkModeDomains.filter(d => d !== cleanHostname);
+      }
+
+      chrome.storage.local.set({ darkModeDomains }, () => {
+        updateWebDarkUI(isWebDark);
       });
     });
   });
