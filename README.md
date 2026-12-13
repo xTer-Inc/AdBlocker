@@ -4,9 +4,9 @@
 
 # AdBlocker by xTer-Inc
 
-**Tiện ích mở rộng chặn quảng cáo cực mạnh trên mọi trang web, bỏ qua quảng cáo YouTube mượt mà không xoáy buffering và tự động phát video chính, diệt Clickjacking/Popunder kiểu Cốc Cốc và vượt qua hệ thống phát hiện trình chặn quảng cáo (Anti-AdBlock Bypass).**
+**Tiện ích mở rộng chặn quảng cáo hiệu năng cao cho trình duyệt nhân Chromium: triệt tiêu quảng cáo YouTube tận gốc không đứng hình, chuyển đổi giao diện Sáng/Tối linh hoạt, diệt Clickjacking/Popunder và tàng hình trước mọi hệ thống Anti-AdBlock.**
 
-[![Version](https://img.shields.io/badge/Version-1.4.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
+[![Version](https://img.shields.io/badge/Version-1.5.0-16a34a?style=for-the-badge)](https://github.com/xTer-Inc)
 [![Manifest](https://img.shields.io/badge/Manifest-V3-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Browser](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20C%E1%BB%91c%20C%E1%BB%91c%20%7C%20Brave-Supported-f59e0b?style=for-the-badge)](#)
 [![GitHub](https://img.shields.io/badge/GitHub-xTer--Inc-0f172a?style=for-the-badge&logo=github)](https://github.com/xTer-Inc)
@@ -18,36 +18,34 @@
 
 ## 📖 Tổng quan
 
-**AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) hiệu năng cao dành cho các trình duyệt nhân Chromium. Tiện ích hoạt động trên **tất cả các trang web**, giúp loại bỏ triệt để banner quảng cáo, tự động bỏ qua quảng cáo video YouTube mượt mà không làm kẹt trình phát, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn các kịch bản bật tab quảng cáo ngầm (**Popunder / Auto-Redirect**) đồng thời qua mặt các cơ chế quét trình chặn quảng cáo (**Anti-AdBlock**).
-
-Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng trang (`window.confirm`), tiện ích áp dụng cơ chế **thông báo nổi không chặn luồng (Non-blocking Toast)** ở góc màn hình tương tự trình duyệt Cốc Cốc, đảm bảo trải nghiệm duyệt web mượt mà, không bị gián đoạn.
+**AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) chuẩn **Manifest V3** hoạt động trên toàn bộ trang web (`<all_urls>`). Tiện ích kết hợp 3 tầng phòng thủ độc lập:
+1. **Tầng mạng (`declarativeNetRequest`):** Chặn 25 nhóm máy chủ quảng cáo, tracker và popunder trước khi trình duyệt tải tài nguyên.
+2. **Tầng dữ liệu & DOM (`MAIN World Injection`):** Gỡ bỏ luồng quảng cáo trực tiếp từ dữ liệu API của YouTube, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn mở tab quảng cáo ngầm (**Popunder**).
+3. **Tầng ngụy trang tàng hình (`Stealth Anti-AdBlock`):** Đánh lừa toàn diện các thuật toán quét trình chặn quảng cáo trên các trang báo, phim và dịch vụ trực tuyến.
 
 ---
 
-## 🆕 Có gì mới trong phiên bản `1.4.0`?
+## 🆕 Có gì mới trong phiên bản `1.5.0`?
 
-- ⚡ **Cơ chế bỏ qua quảng cáo YouTube chuẩn MSE (`MSE-Safe Ad Skipper`):**
-  - Khắc phục hoàn toàn hiện tượng xoáy vòng tròn tải liên tục (buffering loop) và đứng khung hình khi tua quảng cáo.
-  - Chỉ tua 1 lần khi luồng media đã nạp đủ buffer (`readyState >= 2`), sử dụng tốc độ tua tối đa ổn định của Chromium (`8x`), tự động nhấn nút **Bỏ qua (Skip)** ngay khi xuất hiện và tự động phát tiếp video chính mà không cần thao tác bấm tay.
-  - Giữ nguyên 100% tính toàn vẹn dữ liệu mạng của YouTube (`0%` lỗi `282054944`).
-- 🚀 **25 bộ quy tắc chặn mạng (`rules.json`):** Triệt tiêu tận gốc các mạng quảng cáo và popunder phổ biến ngay ở tầng mạng.
-- 🛡️ **Diệt lớp phủ Clickjacking & Chống nhảy tab cá độ toàn trang (`animevietsub.zone` & các web phim/anime):** Tiêu hủy các lớp phủ vô hình đè lên trình phát video và chặn đứng hành vi ép chuyển hướng qua `location.assign` / `location.replace`.
+- 🎬 **Triệt tiêu quảng cáo YouTube tận gốc & Sửa dứt điểm lỗi đứng yên ở cuối quảng cáo:**
+  - Can thiệp trực tiếp vào dữ liệu khởi tạo (`ytInitialPlayerResponse`, `JSON.parse`, `Response.prototype.json`) để gỡ bỏ hoàn toàn các khóa quảng cáo (`adPlacements`, `adSlots`, `playerAds`) trước khi trình phát kịp nạp quảng cáo.
+  - Bổ sung cơ chế kích hoạt sự kiện `ended` hợp lệ và API chuyển luồng nội bộ của trình phát khi gặp quảng cáo dự phòng, giải quyết hoàn toàn hiện tượng tua tới điểm cuối quảng cáo nhưng video bị đứng yên.
+- 🌗 **Chế độ Sáng / Tối (Light / Dark Mode) trên Popup:**
+  - Tích hợp nút chuyển đổi nhanh **☀️ / 🌙** ngay trên thanh tiêu đề của Popup.
+  - Trạng thái giao diện được lưu tự động và đồng bộ với cả thanh thông báo nổi (Toast) trên các trang web.
+- 🥷 **Cơ chế Stealth Anti-AdBlock Bypass thế hệ mới (Chống phát hiện tuyệt đối):**
+  - **Ngụy trang `Function.prototype.toString`:** Che giấu toàn bộ các hàm gốc bị ghi đè (`fetch`, `XMLHttpRequest`, `JSON.parse`, `window.open`, `getComputedStyle`, `getBoundingClientRect`), luôn trả về `[native code]` khi trang web kiểm tra chữ ký hàm.
+  - **Đánh lừa kiểm tra hiển thị (`getComputedStyle` & `getBoundingClientRect`):** Các phần tử mồi nhử (`adsbox`, `ad-banner`, `pub_300x250`) luôn báo cáo trạng thái hiển thị hợp lệ (`display: block`, `visibility: visible`, kích thước `300x250`) đối với script kiểm tra của website.
+  - **Giả lập SDK quảng cáo hoàn chỉnh:** Mô phỏng đầy đủ `window.adsbygoogle`, `window.googletag` (GPT) và trả về phản hồi `200 OK` cho các yêu cầu thăm dò file script quảng cáo.
 
 ---
 
 ## ✨ Tính năng nổi bật
 
-- 🌐 **Hoạt động trên mọi trang web (`<all_urls>`):** Bảo vệ toàn diện trên tất cả các tên miền bạn truy cập, kèm công tắc bật/tắt linh hoạt cho từng trang.
-- 🎬 **Chặn quảng cáo YouTube mượt mà:** Tự động bỏ qua quảng cáo video YouTube, tự động phát video chính sau khi qua quảng cáo và dọn dẹp sạch banner quảng cáo trên trang chủ.
-- 📞 **Tương thích hoàn hảo với Facebook / Messenger Video Call:** Tự động nhận diện và miễn trừ kiểm soát pop-up trên `facebook.com` và `messenger.com`, đảm bảo gọi video (`facebook.com/messages/`) hoạt động bình thường.
-- 🚀 **Chặn tận gốc ở tầng mạng (`declarativeNetRequest`):** Triệt tiêu 25 nhóm mạng quảng cáo, tracker và mã nhúng popunder ngay từ trước khi trình duyệt tải về.
-- 🎨 **Dọn dẹp giao diện sạch sẽ:** Tự động ẩn các vùng chứa banner đầu trang, banner chân trang (catfish), khung quảng cáo YouTube/Google Ads và textlink rác mà không để lại khoảng trống thừa.
-- 🔔 **Thông báo nổi kiểu Cốc Cốc:** Khi phát hiện liên kết chuyển hướng ngoài ý muốn, một thanh thông báo nhỏ gọn sẽ trượt ra ở góc trên bên phải màn hình trong 8 giây với tùy chọn **Chặn** hoặc **Cho phép trên trang này**.
-- 💾 **Ghi nhớ thông minh theo phiên (`sessionStorage`):** Khi bạn bấm **Cho phép** trên một trang web, tiện ích sẽ ghi nhớ cho suốt phiên làm việc của tab đó và tự động đặt lại khi đóng tab.
-- 📊 **Popup thống kê & Nhật ký chi tiết:**
-  - Bộ đếm số lượng quảng cáo đã chặn theo thời gian thực hiển thị trực tiếp trên biểu tượng Extension (**Badge**).
-  - Thanh gạt **Bật/Tắt riêng cho từng trang web** ngay trên Popup.
-  - Nút **Xem danh sách đã chặn** (dạng mở rộng/thu gọn) giúp tra cứu chi tiết từng URL quảng cáo, loại chặn, thời gian và tên miền nguồn mà không làm vướng giao diện trang web.
+- 🌐 **Bảo vệ toàn diện & Công tắc theo từng trang:** Gạt Bật/Tắt nhanh riêng cho từng tên miền ngay trên Popup, tự động lưu ngoại lệ tầng mạng và tải lại trang.
+- 📞 **Tương thích hoàn hảo với ứng dụng gọi video:** Miễn trừ thông minh trên `facebook.com`, `messenger.com`, `meet.google.com`, `zalo.me`, `discord.com` để các cửa sổ gọi video hoạt động bình thường.
+- 🔔 **Thông báo nổi không chặn luồng kiểu Cốc Cốc:** Hiển thị thanh thông báo nhỏ gọn ở góc trên bên phải trong 8 giây khi chặn chuyển hướng lạ, cho phép bấm **Cho phép trên trang này** theo phiên (`sessionStorage`).
+- 📊 **Thống kê & Nhật ký chi tiết:** Hiển thị bộ đếm thời gian thực trên biểu tượng Extension (**Badge**) và danh sách chi tiết từng URL quảng cáo đã chặn theo tab hoặc toàn bộ trình duyệt.
 
 ---
 
@@ -55,44 +53,13 @@ Thay vì sử dụng hộp thoại cảnh báo truyền thống gây đứng tra
 
 ```text
 AdBlocker-by-xTer-Inc/
-├── Glossy xTer Inc Ad Block Shield.png  # Biểu tượng (Icon/Logo) chính thức của Extension
-├── manifest.json                        # Cấu hình lõi Extension (Manifest V3, quyền hạn & icons)
-├── rules.json                           # 25 quy tắc chặn mạng quảng cáo & popunder ở tầng mạng
-├── background.js                        # Service Worker quản lý ngoại lệ theo domain, nhật ký & Badge
-├── inject.js                            # Lõi YouTube MSE-Safe Skipper, diệt Clickjacking, Anti-AdBlock & Toast UI
-├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & log về Storage
-├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube, Catfish, Bait Elements & Toast
-├── popup.html                           # Giao diện bảng điều khiển, công tắc Bật/Tắt & danh sách chi tiết
-├── popup.js                             # Logic xử lý công tắc theo trang, thống kê & lọc nhật ký trên Popup
-└── README.md                            # Tài liệu hướng dẫn dự án
-```
-
----
-
-## 🛠️ Hướng dẫn cài đặt (Chế độ nhà phát triển)
-
-1. **Tải mã nguồn:**
-   - Nhấn nút **Code** > **Download ZIP** ở góc trên repository này và giải nén ra một thư mục (hoặc sử dụng lệnh Git):
-     ```bash
-     git clone [https://github.com/xTer-Inc/AdBlocker.git](https://github.com/xTer-Inc/AdBlocker.git)
-     ```
-2. **Mở trang quản lý tiện ích trên trình duyệt:**
-   - **Google Chrome:** Truy cập `chrome://extensions/`
-   - **Microsoft Edge:** Truy cập `edge://extensions/`
-   - **Cốc Cốc:** Truy cập `coccoc://extensions/`
-   - **Brave:** Truy cập `brave://extensions/`
-3. **Bật chế độ nhà phát triển:**
-   - Gạt bật công tắc **Chế độ dành cho nhà phát triển (Developer mode)** ở góc trên bên phải.
-4. **Nạp tiện ích:**
-   - Nhấn nút **Tải tiện ích đã giải nén (Load unpacked)** ở góc trên bên trái.
-   - Chọn thư mục chứa mã nguồn **AdBlocker by xTer-Inc** vừa giải nén.
-5. **Ghim tiện ích:**
-   - Nhấn vào biểu tượng mảnh ghép (Extensions) trên thanh công cụ trình duyệt và bấm nút **Ghim (Pin)** bên cạnh **AdBlocker by xTer-Inc** để tiện theo dõi số lượng quảng cáo bị chặn hoặc bật/tắt nhanh theo từng trang web.
-
----
-
-## 🤝 Đóng góp & Liên hệ
-
-- **GitHub:** [xTer-Inc](https://github.com/xTer-Inc)
-- **Facebook:** [richardisme.us](https://www.facebook.com/richardisme.us/)
-- **Báo lỗi & Đề xuất:** Nếu bạn gặp trang web nào vẫn còn lọt quảng cáo hoặc kích hoạt cảnh báo AdBlock mới, hãy mở một **Issue** hoặc gửi **Pull Request** bổ sung tên miền vào `rules.json` và `inject.js` để cùng hoàn thiện bộ lọc!
+├── Glossy xTer Inc Ad Block Shield.png  # Biểu tượng (Icon/Logo) của Extension
+├── manifest.json                        # Cấu hình lõi Extension (Manifest V3)
+├── rules.json                           # 25 quy tắc chặn quảng cáo & popunder ở tầng mạng
+├── background.js                        # Service Worker quản lý ngoại lệ domain, nhật ký & Badge
+├── inject.js                            # Lõi lọc QC YouTube, Stealth Anti-AdBlock & diệt Clickjacking
+├── bridge.js                            # Cầu nối ISOLATED world đồng bộ trạng thái Bật/Tắt & giao diện
+├── content.css                          # CSS ẩn khung quảng cáo Web/YouTube & giao diện Toast Sáng/Tối
+├── popup.html                           # Giao diện bảng điều khiển hỗ trợ Dark/Light Mode
+├── popup.js                             # Logic xử lý chuyển giao diện, công tắc trang & nhật ký
+└── README.md                            # Tài liệu hướng dẫn cài đặt và sử dụng
