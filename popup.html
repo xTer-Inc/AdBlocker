@@ -3,24 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-btn-sec: #334155;
+      --bg-btn-sec-hover: #475569;
+      --border-color: #334155;
+      --border-divider: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-url: #e2e8f0;
+      --text-muted: #64748b;
+      --accent-green: #4ade80;
+      --accent-blue: #38bdf8;
+      --badge-bg: rgba(74, 222, 128, 0.15);
+      --slider-off: #475569;
+    }
+
+    body.light-mode {
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-btn-sec: #e2e8f0;
+      --bg-btn-sec-hover: #cbd5e1;
+      --border-color: #cbd5e1;
+      --border-divider: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-url: #1e293b;
+      --text-muted: #64748b;
+      --accent-green: #16a34a;
+      --accent-blue: #0284c7;
+      --badge-bg: rgba(22, 163, 74, 0.12);
+      --slider-off: #94a3b8;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
     body {
-      width: 360px;
+      width: 365px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      background: var(--bg-body);
+      color: var(--text-primary);
       padding: 16px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding-bottom: 12px;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid var(--border-divider);
     }
     .title {
       font-size: 13.5px;
@@ -28,7 +63,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      color: #4ade80;
+      color: var(--accent-green);
     }
     .app-logo {
       width: 22px;
@@ -42,41 +77,45 @@
       align-items: center;
       gap: 6px;
     }
-    .social-link {
+    .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 26px;
       height: 26px;
       border-radius: 6px;
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
       text-decoration: none;
     }
-    .social-link:hover {
-      background: #334155;
-      color: #ffffff;
-      border-color: #4ade80;
+    .icon-btn:hover {
+      background: var(--bg-btn-sec);
+      border-color: var(--accent-green);
     }
-    .social-link.fb:hover {
+    .icon-btn.fb:hover {
       border-color: #3b82f6;
-      color: #60a5fa;
+      color: #3b82f6;
+    }
+    .icon-btn.theme-btn:hover {
+      border-color: #f59e0b;
+      color: #f59e0b;
     }
     .version {
       font-size: 11px;
-      background: #1e293b;
-      color: #94a3b8;
+      background: var(--bg-card);
+      color: var(--text-secondary);
       padding: 3px 7px;
       border-radius: 999px;
-      border: 1px solid #334155;
+      border: 1px solid var(--border-color);
     }
 
     .site-control-card {
       margin-top: 12px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 10px 12px;
       display: flex;
@@ -91,10 +130,10 @@
     }
     .site-label {
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--text-secondary);
     }
     .site-name {
-      color: #f8fafc;
+      color: var(--text-primary);
       font-weight: 600;
       font-size: 13px;
       white-space: nowrap;
@@ -105,10 +144,11 @@
     .site-status-text {
       font-size: 11px;
       margin-top: 2px;
-      color: #4ade80;
+      color: var(--accent-green);
+      font-weight: 500;
     }
     .site-status-text.off {
-      color: #f87171;
+      color: #ef4444;
     }
 
     .switch {
@@ -130,7 +170,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: #475569;
+      background-color: var(--slider-off);
       transition: 0.25s;
       border-radius: 24px;
     }
@@ -163,8 +203,8 @@
       margin-top: 10px;
     }
     .stat-card {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 12px;
       text-align: center;
@@ -172,15 +212,15 @@
     .stat-num {
       font-size: 24px;
       font-weight: 800;
-      color: #4ade80;
+      color: var(--accent-green);
       line-height: 1.2;
     }
     .stat-num.total {
-      color: #38bdf8;
+      color: var(--accent-blue);
     }
     .stat-label {
       font-size: 11.5px;
-      color: #94a3b8;
+      color: var(--text-secondary);
       margin-top: 4px;
     }
     .actions {
@@ -207,17 +247,17 @@
     }
     .btn-clear {
       flex: 0 0 auto;
-      background: #334155;
-      color: #cbd5e1;
+      background: var(--bg-btn-sec);
+      color: var(--text-primary);
     }
     .btn-clear:hover {
-      background: #475569;
+      background: var(--bg-btn-sec-hover);
     }
 
     .details-wrapper {
       display: none;
       margin-top: 12px;
-      border-top: 1px solid #1e293b;
+      border-top: 1px solid var(--border-divider);
       padding-top: 10px;
     }
     .details-wrapper.open {
@@ -229,17 +269,17 @@
       margin-bottom: 8px;
     }
     .tab-btn {
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
       border-radius: 6px;
       padding: 4px 8px;
       font-size: 11px;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: #334155;
-      color: #f8fafc;
+      background: var(--bg-btn-sec);
+      color: var(--text-primary);
       font-weight: 600;
     }
     .blocked-list {
@@ -254,12 +294,12 @@
       width: 5px;
     }
     .blocked-list::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: var(--border-color);
       border-radius: 4px;
     }
     .log-item {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 7px;
       padding: 8px 10px;
       font-size: 11.5px;
@@ -271,32 +311,32 @@
       margin-bottom: 3px;
     }
     .log-badge {
-      background: rgba(74, 222, 128, 0.15);
-      color: #4ade80;
+      background: var(--badge-bg);
+      color: var(--accent-green);
       padding: 1px 6px;
       border-radius: 4px;
       font-size: 10px;
       font-weight: 600;
     }
     .log-time {
-      color: #64748b;
+      color: var(--text-muted);
       font-size: 10.5px;
     }
     .log-url {
-      color: #e2e8f0;
+      color: var(--text-url);
       word-break: break-all;
       font-family: monospace;
       font-size: 11px;
       line-height: 1.35;
     }
     .log-source {
-      color: #94a3b8;
+      color: var(--text-secondary);
       font-size: 10.5px;
       margin-top: 3px;
     }
     .empty-msg {
       text-align: center;
-      color: #64748b;
+      color: var(--text-muted);
       font-size: 12px;
       padding: 16px 0;
     }
@@ -309,31 +349,55 @@
       <span>AdBlocker by xTer-Inc</span>
     </div>
     <div class="header-right">
+      <button
+        type="button"
+        class="icon-btn theme-btn"
+        id="themeToggleBtn"
+        title="Chuyển đổi giao diện Sáng / Tối"
+      >
+        <svg id="sunIcon" style="display:none;" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="moonIcon" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
       <a
         href="https://www.facebook.com/richardisme.us/"
         target="_blank"
         rel="noopener noreferrer"
-        class="social-link fb"
+        class="icon-btn fb"
         id="facebookBtn"
         title="Facebook: Trần Hưng Nguyên"
       >
-        <svg height="14" width="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg height="13" width="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
         </svg>
       </a>
+
       <a
         href="https://github.com/xTer-Inc"
         target="_blank"
         rel="noopener noreferrer"
-        class="social-link"
+        class="icon-btn"
         id="githubBtn"
         title="GitHub: xTer-Inc"
       >
-        <svg height="15" width="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <svg height="14" width="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
         </svg>
       </a>
-      <span class="version">v1.4.0</span>
+
+      <span class="version">v1.5.0</span>
     </div>
   </div>
 
