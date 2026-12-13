@@ -1,6 +1,5 @@
 const ALLOW_RULE_BASE_ID = 10000;
 
-// Đồng bộ quy tắc ngoại lệ tầng mạng cho các domain người dùng đã tắt extension
 async function syncDomainAllowRules(disabledDomains) {
   try {
     const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
@@ -55,7 +54,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-// Lắng nghe các request bị chặn bởi rules.json (tầng mạng)
 if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.onRuleMatchedDebug) {
   chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((info) => {
     const tabId = info.request.tabId;
@@ -78,7 +76,6 @@ if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.onRuleMatchedDe
   });
 }
 
-// Lắng nghe dữ liệu chặn popunder/click/youtube gửi từ bridge.js
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg.type === 'LOG_BLOCKED_AD' && sender.tab) {
     saveBlockedItem({
@@ -135,7 +132,7 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
     } catch (e) {}
 
     chrome.storage.local.get({ blockedLogs: [], disabledDomains: [] }, (data) => {
-      updateBadgeForTab(activeInfo.tabId, data.blockedLogs, data.disabledDomains, host);
+      updateBadgeForTab(activeTabId, data.blockedLogs, data.disabledDomains, host);
     });
   });
 });
