@@ -113,7 +113,7 @@
     }
 
     .site-control-card {
-      margin-top: 12px;
+      margin-top: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -149,6 +149,15 @@
     }
     .site-status-text.off {
       color: #ef4444;
+    }
+    .web-dark-status {
+      font-size: 11px;
+      margin-top: 2px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .web-dark-status.active {
+      color: #f59e0b;
     }
 
     .switch {
@@ -187,6 +196,9 @@
     }
     input:checked + .slider {
       background-color: #16a34a;
+    }
+    input:checked + .slider.dark-web-slider {
+      background-color: #f59e0b;
     }
     input:checked + .slider:before {
       transform: translateX(20px);
@@ -353,7 +365,7 @@
         type="button"
         class="icon-btn theme-btn"
         id="themeToggleBtn"
-        title="Chuyển đổi giao diện Sáng / Tối"
+        title="Chuyển đổi giao diện Sáng / Tối của Extension"
       >
         <svg id="sunIcon" style="display:none;" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="5"></circle>
@@ -397,10 +409,11 @@
         </svg>
       </a>
 
-      <span class="version">v1.5.0</span>
+      <span class="version">v1.5.1</span>
     </div>
   </div>
 
+  <!-- Công tắc 1: Bật/Tắt chặn quảng cáo cho trang web hiện tại -->
   <div class="site-control-card">
     <div class="site-info">
       <span class="site-label">Trang web hiện tại</span>
@@ -410,6 +423,19 @@
     <label class="switch" title="Bật/Tắt chặn quảng cáo cho trang web này">
       <input type="checkbox" id="siteToggleSwitch" checked>
       <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- Công tắc 2: Bật/Tắt chế độ tối riêng cho trang web hiện tại -->
+  <div class="site-control-card">
+    <div class="site-info">
+      <span class="site-label">Giao diện trang web này</span>
+      <span class="site-name">Chế độ Tối cho Web (Dark Mode)</span>
+      <span class="web-dark-status" id="webDarkStatusText">Đang dùng giao diện gốc của web</span>
+    </div>
+    <label class="switch" title="Bật/Tắt chế độ tối trên trang web hiện tại">
+      <input type="checkbox" id="webDarkToggleSwitch">
+      <span class="slider dark-web-slider"></span>
     </label>
   </div>
 
