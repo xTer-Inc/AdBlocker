@@ -19,8 +19,7 @@
   const SESSION_KEY = 'cc_guard_allow_' + currentHostname;
 
   // =========================================================================
-  // LỚP BẢO VỆ TÀNG HÌNH: NGỤY TRANG FUNCTION.PROTOTYPE.TOSTRING
-  // Ngăn chặn các script Anti-AdBlock phát hiện hàm hệ thống đã bị hook
+  // LỚP NGỤY TRANG TÀNG HÌNH: CHE GIẤU TOÀN BỘ HÀM HỆ THỐNG ĐÃ CAN THIỆP
   // =========================================================================
   const nativeFnMap = new WeakMap();
   const origFnToString = Function.prototype.toString;
@@ -57,24 +56,24 @@
     currentHostname, 'facebook.com', 'messenger.com', 'fbcdn.net', 'fbsbx.com',
     'google.com', 'youtube.com', 'youtu.be', 'googlevideo.com', 'github.com',
     'microsoft.com', 'live.com', 'apple.com', 'discord.gg', 'discord.com',
-    't.me', 'telegram.org', 'zalo.me', 'wikipedia.org', 'reddit.com', 'x.com', 'twitter.com'
+    't.me', 'telegram.org', 'zalo.me', 'wikipedia.org', 'reddit.com', 'x.com', 'twitter.com',
+    'gravatar.com', 'googleusercontent.com', 'cloudflare.com', 'jsdelivr.net', 'unpkg.com'
   ];
 
+  // Danh sách nhận diện quảng cáo, nhà cái, popunder, redirect siêu cấp
   const AD_PATTERNS = [
     'mplmncb', 'go88', 'sunwin', 'xoilac', 'mm88', 'xx88', 'mb66', 'hi88', 'shbet',
     'jun88', 'new88', 'f8bet', '789bet', 'bk8', 'w88', 'm88', 'fb88', 'vn88', '188bet',
     'gk88', '789club', '789-club', 'fun88', 'kubet', 'ku11', 'taixiu', 'nhacai', 'cado',
-    'bet', 'casino', 'lode', 'xoso', 'slot', 'banca', 'nohu', 'daga',
-    'popunder', 'popup', 'redirect', 'aff', 'truyentv.link', 'clickadu', 'hilltopads',
-    'doubleclick', 'googlesyndication', 'adnxs', 'taboola', 'outbrain',
+    'bet88', 'bet365', '1xbet', 'dafabet', 'k8cc', 'qh88', 'mu88', 'ee88', 'i9bet',
+    'okvip', 'bong88', 'saba', 'cmd368', 'lode', 'xoso', 'slot', 'banca', 'nohu', 'daga',
+    'popunder', 'popup', 'redirect', 'truyentv.link', 'clickadu', 'hilltopads',
+    'doubleclick', 'googlesyndication', 'adnxs', 'taboola', 'outbrain', 'criteo',
     'mgid', 'exoclick', 'propellerads', 'popads', 'adsterra', 'monetag', 'popcash',
-    'adsco.re', 'acscdn', 'onclkds', 'trafficjunky', 'juicyads'
+    'adsco.re', 'acscdn', 'onclkds', 'trafficjunky', 'juicyads', 'admaven', 'richads',
+    'pushground', 'evadav', 'galaksion', 'clickaine', 'ezmob', 'tsyndicate', 'realsrv',
+    'stripchat', 'chaturbate', 'livejasmin', 'bongacams', 'cam4'
   ];
-
-  const AGGRESSIVE_SITE_KEYWORDS = ['anime', 'phim', 'truyen', 'manga', 'manhwa', 'nettruyen', 'motchill', 'rophim'];
-  function isAggressiveAdSite() {
-    return AGGRESSIVE_SITE_KEYWORDS.some((kw) => currentHostname.includes(kw));
-  }
 
   const originalWindowOpen = window.open;
   const originalAnchorClick = HTMLAnchorElement.prototype.click;
@@ -94,10 +93,22 @@
 
   function isSafeUrl(urlStr) {
     try {
-      const parsed = new URL(urlStr, window.location.origin);
-      if (['javascript:', 'mailto:', 'tel:', 'blob:'].includes(parsed.protocol)) {
+      if (!urlStr) return true;
+      const trimmed = urlStr.trim();
+      if (
+        trimmed === '' ||
+        trimmed === '#' ||
+        trimmed.startsWith('#') ||
+        trimmed.startsWith('javascript:') ||
+        trimmed.startsWith('mailto:') ||
+        trimmed.startsWith('tel:') ||
+        trimmed.startsWith('blob:') ||
+        trimmed.startsWith('data:')
+      ) {
         return true;
       }
+
+      const parsed = new URL(trimmed, window.location.origin);
       const host = parsed.hostname.toLowerCase();
       const currentBase = currentHostname.replace(/^www\./, '');
       if (host === currentBase || host.endsWith('.' + currentBase)) {
@@ -109,15 +120,40 @@
     }
   }
 
+  // Chỉ chặn khi URL thực sự nằm ngoài danh sách an toàn VÀ khớp mẫu quảng cáo/cá độ
   function isSuspiciousOrAd(urlStr) {
     if (!urlStr) return false;
     if (isSafeUrl(urlStr)) return false;
 
     const lower = urlStr.toLowerCase();
-    if (isAggressiveAdSite()) {
-      return true;
-    }
     return AD_PATTERNS.some((kw) => lower.includes(kw));
+  }
+
+  // Nhận diện các thành phần giao diện người dùng (Avatar, Menu hồ sơ, Dropdown, Header, Navbar)
+  // Fix dứt điểm lỗi bấm vào logo hồ sơ không hiện menu
+  function isLegitimateUIControl(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const uiSelector = [
+      'header', 'nav', '[role="menu"]', '[role="menubar"]', '[role="menuitem"]',
+      '[role="button"]', '[aria-haspopup]', '[aria-expanded]', '[data-toggle]',
+      '[data-bs-toggle]', '.dropdown', '.dropdown-toggle', '.dropdown-menu',
+      '.user-menu', '.user-profile', '.user-avatar', '.profile-menu', '.account-menu',
+      '.avatar', '.navbar', '.header-user', '.member-menu', '#user-menu', '#profile-menu'
+    ].join(', ');
+
+    if (el.closest(uiSelector)) return true;
+
+    const anchor = el.closest('a');
+    if (anchor) {
+      const href = (anchor.getAttribute('href') || '').trim();
+      if (!href || href === '#' || href.startsWith('#') || href.startsWith('javascript:')) {
+        return true;
+      }
+      if (isSafeUrl(href)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function isSessionAllowed() {
@@ -189,12 +225,11 @@
   }
 
   // =========================================================================
-  // PHẦN 1: CƠ CHẾ STEALTH ANTI-ADBLOCK BYPASS ĐA TẦNG CHO MỌI TRANG WEB
+  // PHẦN 1: STEALTH ANTI-ADBLOCK BYPASS ĐA TẦNG (CHỐNG PHÁT HIỆN TUYỆT ĐỐI)
   // =========================================================================
   function initStealthAntiAdBlockBypass() {
     if (isExtensionDisabledForSite || isYouTube) return;
 
-    // 1. Giả lập toàn diện Google AdSense & Google Publisher Tag (GPT)
     try {
       if (!window.adsbygoogle) {
         const fakeAdsByGoogle = [];
@@ -235,7 +270,6 @@
         };
       }
 
-      // Đánh lừa tất cả biến cờ kiểm tra trình chặn quảng cáo phổ biến
       const trueFlags = ['canRunAds', 'isAdEnabled', 'adsLoaded', '__google_ad_urls'];
       const falseFlags = [
         'isAdBlockActive', 'adblockEnabled', 'hasAdblock', 'isAdblock',
@@ -256,7 +290,6 @@
       });
     } catch (e) {}
 
-    // 2. Đánh lừa kiểm tra kích thước & kiểu hiển thị phần tử mồi nhử (Bait Elements)
     const baitClasses = [
       'adsbox', 'ad-banner', 'ad-placeholder', 'pub_300x250', 'pub_300x250m',
       'pub_728x90', 'text-ad', 'textAd', 'text_ad', 'ad-slot', 'ad-wrapper', 'adsbygoogle'
@@ -314,7 +347,6 @@
       });
     }
 
-    // Ngụy trang getBoundingClientRect cho Bait Element
     const origGetBoundingClientRect = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = cloakNativeFunction(function () {
       if (!isExtensionDisabledForSite && isBaitElement(this)) {
@@ -327,7 +359,6 @@
       return origGetBoundingClientRect.apply(this, arguments);
     }, 'getBoundingClientRect');
 
-    // Ngụy trang window.getComputedStyle để script không phát hiện visibility: hidden / opacity: 0
     const origGetComputedStyle = window.getComputedStyle;
     window.getComputedStyle = cloakNativeFunction(function (el, pseudo) {
       const style = origGetComputedStyle.apply(this, arguments);
@@ -347,7 +378,6 @@
       return style;
     }, 'getComputedStyle');
 
-    // 3. Giả lập phản hồi HTTP 200 OK cho các script thăm dò quảng cáo (Fetch & XHR)
     const probePatterns = [
       'pagead/js/adsbygoogle.js',
       'doubleclick.net/pagead',
@@ -399,15 +429,25 @@
       }
       return origXhrSend.apply(this, args);
     }, 'send');
+
+    // Chặn sendBeacon gửi dữ liệu theo dõi quảng cáo / phát hiện AdBlock
+    if (navigator.sendBeacon) {
+      const origSendBeacon = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = cloakNativeFunction(function (url, data) {
+        if (!isExtensionDisabledForSite && typeof url === 'string' && isSuspiciousOrAd(url)) {
+          return true;
+        }
+        return origSendBeacon(url, data);
+      }, 'sendBeacon');
+    }
   }
 
   initStealthAntiAdBlockBypass();
 
   // =========================================================================
-  // PHẦN 2: LOẠI BỎ QUẢNG CÁO YOUTUBE TẬN GỐC & FIX LỖI KẸT CUỐI VIDEO QC
+  // PHẦN 2: LOẠI BỎ QUẢNG CÁO YOUTUBE TẬN GỐC & KHÔNG ĐỨNG HÌNH CUỐI QC
   // =========================================================================
   if (isYouTube) {
-    // 2A. Lọc sạch dữ liệu quảng cáo từ JSON Player Response trước khi trình phát nạp
     const AD_JSON_KEYS = [
       'adPlacements',
       'adSlots',
@@ -433,7 +473,6 @@
       return obj;
     }
 
-    // Chặn biến khởi tạo trang đầu tiên của YouTube
     let internalInitialPlayerResponse = window.ytInitialPlayerResponse;
     if (internalInitialPlayerResponse) {
       stripYouTubeAdsFromObject(internalInitialPlayerResponse);
@@ -448,7 +487,6 @@
       });
     } catch (e) {}
 
-    // Chặn JSON.parse khi YouTube chuyển bài / chuyển video SPA
     const origJsonParse = JSON.parse;
     JSON.parse = cloakNativeFunction(function (text, reviver) {
       const data = origJsonParse.call(this, text, reviver);
@@ -460,7 +498,6 @@
       return data;
     }, 'parse');
 
-    // Chặn Response.prototype.json cho Fetch API của YouTube
     const origResponseJson = Response.prototype.json;
     Response.prototype.json = cloakNativeFunction(async function () {
       const data = await origResponseJson.apply(this, arguments);
@@ -472,7 +509,6 @@
       return data;
     }, 'json');
 
-    // 2B. Bộ xử lý dự phòng khi quảng cáo vẫn lọt qua: Bấm Skip + Kết thúc luồng đúng chuẩn Player
     let lastLoggedYtAdTime = 0;
     let wasMutedBeforeAd = false;
     let savedPlaybackRate = 1;
@@ -519,7 +555,6 @@
     function processYouTubePlayer() {
       if (isExtensionDisabledForSite) return;
 
-      // 1. Gỡ bỏ popup cảnh báo AdBlock của YouTube nếu xuất hiện
       const enforcementModal = document.querySelector(
         'ytd-enforcement-message-view-model, tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)'
       );
@@ -535,7 +570,6 @@
         reportBlockedToPopup('YouTube Anti-AdBlock Popup', 'Bypass Cảnh báo YT');
       }
 
-      // 2. Xử lý luồng quảng cáo dự phòng (Fix dứt điểm lỗi đứng yên ở điểm kết thúc QC)
       const player = document.querySelector('#movie_player');
       const video = document.querySelector('video.html5-main-video');
 
@@ -555,7 +589,6 @@
             }
           }
 
-          // Luôn ưu tiên bấm nút Bỏ qua (Skip) ngay khi xuất hiện
           const skipButtons = document.querySelectorAll(SKIP_BUTTON_SELECTORS);
           skipButtons.forEach((btn) => triggerCleanClick(btn));
 
@@ -564,14 +597,12 @@
             video.playbackRate = 16;
           } catch (e) {}
 
-          // Tua an toàn nhưng chừa lại 0.05s và kích hoạt sự kiện 'ended' để YouTube Player tự chuyển luồng sang video chính, KHÔNG BAO GIỜ bị đứng yên ở cuối video QC
           if (video.readyState >= 2 && isFinite(video.duration) && video.duration > 0.3) {
             if (video.currentTime < video.duration - 0.05) {
               try {
                 video.currentTime = video.duration - 0.05;
               } catch (e) {}
             } else {
-              // Nếu video đã ở điểm cuối mà player chưa tự thoát QC -> kích hoạt sự kiện ended + gọi API skip nội bộ của player
               video.dispatchEvent(new Event('ended'));
               if (typeof player.finishAd === 'function') {
                 try { player.finishAd(); } catch (e) {}
@@ -594,7 +625,6 @@
             reportBlockedToPopup('youtube.com (Video Ad)', 'Bỏ qua QC YouTube');
           }
         } else if (isHandlingAd) {
-          // Quảng cáo đã thoát hoàn toàn -> khôi phục tốc độ, âm thanh và ép video chính chạy tiếp
           isHandlingAd = false;
           adStartTime = 0;
           video.muted = wasMutedBeforeAd;
@@ -608,7 +638,6 @@
         }
       }
 
-      // 3. Đóng banner quảng cáo chữ X nổi trên khung video
       const overlayCloseBtn = document.querySelector('.ytp-ad-overlay-close-button');
       if (overlayCloseBtn) {
         triggerCleanClick(overlayCloseBtn);
@@ -639,7 +668,7 @@
   }
 
   // =========================================================================
-  // PHẦN 3: DIỆT CLICKJACKING, LỚP PHỦ VÔ HÌNH & CHUYỂN HƯỚNG CÁ ĐỘ
+  // PHẦN 3: SIÊU CẤP DIỆT CLICKJACKING, POPUNDER & BẢO VỆ MENU UI NGƯỜI DÙNG
   // =========================================================================
   try {
     Object.defineProperty(window, 'urlPopup', {
@@ -686,11 +715,11 @@
       return null;
     }
 
-    if (!isSafeUrl(url)) {
+    if (isSuspiciousOrAd(url)) {
       if (isSessionAllowed()) {
         return originalWindowOpen.apply(this, arguments);
       }
-      reportBlockedToPopup(url, 'Popup / Tab mới');
+      reportBlockedToPopup(url, 'Popup / Tab quảng cáo');
       showCocCocToast(url, () => {
         originalWindowOpen.call(window, url, '_blank', 'noopener');
       });
@@ -706,7 +735,7 @@
     }
 
     const href = this.getAttribute('href') || this.href;
-    if (href && !isSafeUrl(href)) {
+    if (href && isSuspiciousOrAd(href)) {
       if (isSessionAllowed()) {
         return originalAnchorClick.apply(this, arguments);
       }
@@ -723,20 +752,32 @@
     if (isExtensionDisabledForSite || isTrustedAppContext()) return;
     if (e.target.closest('#cc-adguard-toast')) return;
 
+    // 1. Bảo vệ tuyệt đối nút mở menu hồ sơ, avatar, dropdown của trang web
+    if (isLegitimateUIControl(e.target)) {
+      return;
+    }
+
+    // 2. Diệt lớp phủ vô hình đè lên trình phát hoặc toàn màn hình (Clickjacking)
     const targetEl = e.target;
     if (targetEl && targetEl.nodeType === 1 && targetEl !== document.body && targetEl !== document.documentElement) {
       const style = window.getComputedStyle(targetEl);
       const zIndex = parseInt(style.zIndex, 10);
-      const isOverlay =
+      const isTransparent =
+        parseFloat(style.opacity) === 0 ||
+        style.backgroundColor === 'rgba(0, 0, 0, 0)' ||
+        style.backgroundColor === 'transparent';
+
+      const isFullScreenCover =
         (style.position === 'fixed' || style.position === 'absolute') &&
         !isNaN(zIndex) &&
-        zIndex >= 999 &&
-        (parseFloat(style.opacity) === 0 || style.backgroundColor === 'rgba(0, 0, 0, 0)' || style.backgroundColor === 'transparent') &&
-        targetEl.offsetWidth > window.innerWidth * 0.5 &&
-        targetEl.offsetHeight > window.innerHeight * 0.5 &&
-        !targetEl.closest('#movie_player, .jwplayer, .plyr, .vjs-tech, video');
+        zIndex >= 9999 &&
+        isTransparent &&
+        targetEl.offsetWidth >= window.innerWidth * 0.85 &&
+        targetEl.offsetHeight >= window.innerHeight * 0.85 &&
+        targetEl.children.length === 0 &&
+        !targetEl.closest('#movie_player, .jwplayer, .plyr, .vjs-tech, video, header, nav, .modal, .dropdown-menu');
 
-      if (isOverlay) {
+      if (isFullScreenCover) {
         e.preventDefault();
         e.stopImmediatePropagation();
         targetEl.remove();
@@ -745,6 +786,7 @@
       }
     }
 
+    // 3. Chặn liên kết cá độ / quảng cáo độc hại
     const anchor = e.target.closest('a');
     if (!anchor) return;
 
@@ -773,6 +815,18 @@
   ['pointerdown', 'mousedown', 'click'].forEach((eventName) => {
     document.addEventListener(eventName, interceptSuspiciousInteraction, true);
   });
+
+  // Dọn dẹp các thuộc tính onclick gài bẫy trực tiếp trên body/html
+  setInterval(() => {
+    if (isExtensionDisabledForSite || isTrustedAppContext()) return;
+    if (document.body && document.body.getAttribute('onclick')) {
+      const fnStr = document.body.getAttribute('onclick') || '';
+      if (fnStr.includes('open') || fnStr.includes('http') || fnStr.includes('pop')) {
+        document.body.removeAttribute('onclick');
+        reportBlockedToPopup(window.location.hostname + ' (body.onclick)', 'Gỡ bẫy Click toàn trang');
+      }
+    }
+  }, 800);
 
   const domCleaner = new MutationObserver((mutations) => {
     if (isExtensionDisabledForSite || isTrustedAppContext()) return;
