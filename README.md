@@ -19,6 +19,7 @@
 ## 📖 Tổng quan
 
 **AdBlocker by xTer-Inc** là tiện ích mở rộng (Browser Extension) chuẩn **Manifest V3** hoạt động trên toàn bộ trang web (`<all_urls>`). Tiện ích kết hợp 3 tầng phòng thủ độc lập:
+
 1. **Tầng mạng (`declarativeNetRequest`):** Chặn 25 nhóm máy chủ quảng cáo, tracker và popunder trước khi trình duyệt tải tài nguyên.
 2. **Tầng dữ liệu & DOM (`MAIN World Injection`):** Gỡ bỏ luồng quảng cáo trực tiếp từ dữ liệu API của YouTube, tiêu hủy lớp phủ vô hình đánh lừa cú nhấp chuột (**Clickjacking**) và chặn mở tab quảng cáo ngầm (**Popunder**).
 3. **Tầng ngụy trang tàng hình (`Stealth Anti-AdBlock`):** Đánh lừa toàn diện các thuật toán quét trình chặn quảng cáo trên các trang báo, phim và dịch vụ trực tuyến.
@@ -63,3 +64,34 @@ AdBlocker-by-xTer-Inc/
 ├── popup.html                           # Giao diện bảng điều khiển hỗ trợ Dark/Light Mode
 ├── popup.js                             # Logic xử lý chuyển giao diện, công tắc trang & nhật ký
 └── README.md                            # Tài liệu hướng dẫn cài đặt và sử dụng
+```
+
+---
+
+## 🛠️ Hướng dẫn cài đặt lên trình duyệt
+
+1. **Tải mã nguồn:**
+   - Nhấn nút **Code** > **Download ZIP** trên GitHub và giải nén ra một thư mục (hoặc clone bằng Git):
+     ```bash
+     git clone [https://github.com/xTer-Inc/AdBlocker.git](https://github.com/xTer-Inc/AdBlocker.git)
+     ```
+2. **Mở trang quản lý Extension:**
+   - **Google Chrome:** Truy cập `chrome://extensions/`
+   - **Microsoft Edge:** Truy cập `edge://extensions/`
+   - **Cốc Cốc:** Truy cập `coccoc://extensions/`
+   - **Brave:** Truy cập `brave://extensions/`
+3. **Bật chế độ nhà phát triển:**
+   - Gạt bật công tắc **Chế độ dành cho nhà phát triển (Developer mode)** ở góc trên bên phải.
+4. **Nạp tiện ích:**
+   - Nhấn nút **Tải tiện ích đã giải nén (Load unpacked)** ở góc trên bên trái.
+   - Chọn thư mục chứa toàn bộ các file mã nguồn **AdBlocker by xTer-Inc**.
+5. **Ghim lên thanh công cụ:**
+   - Nhấn vào biểu tượng mảnh ghép (**Extensions**) trên thanh địa chỉ và chọn **Ghim (Pin)** bên cạnh **AdBlocker by xTer-Inc** để dễ dàng bật/tắt theo từng trang web và chuyển đổi chế độ Sáng/Tối.
+
+---
+
+## 🤝 Đóng góp & Liên hệ
+
+- **GitHub:** [xTer-Inc](https://github.com/xTer-Inc)
+- **Facebook:** [richardisme.us](https://www.facebook.com/richardisme.us/)
+- **Báo lỗi & Góp ý:** Mở **Issue** hoặc gửi **Pull Request** trực tiếp trên repository nếu bạn phát hiện trang web mới cần bổ sung quy tắc chặn.
