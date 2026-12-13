@@ -4,9 +4,7 @@ const ALLOW_RULE_BASE_ID = 10000;
 async function syncDomainAllowRules(disabledDomains) {
   try {
     const existingRules = await chrome.declarativeNetRequest.getDynamicRules();
-    const removeRuleIds = existingRules
-      .filter(r => r.id >= ALLOW_RULE_BASE_ID)
-      .map(r => r.id);
+    const allRemoveIds = existingRules.map(r => r.id);
 
     const addRules = disabledDomains.map((domain, index) => ({
       id: ALLOW_RULE_BASE_ID + index,
@@ -18,7 +16,6 @@ async function syncDomainAllowRules(disabledDomains) {
       }
     }));
 
-    // Bổ sung allow rule cho các request phát sinh từ domain bị tắt
     const addRequestRules = disabledDomains.map((domain, index) => ({
       id: ALLOW_RULE_BASE_ID + 5000 + index,
       priority: 100,
@@ -28,7 +25,6 @@ async function syncDomainAllowRules(disabledDomains) {
       }
     }));
 
-    const allRemoveIds = existingRules.map(r => r.id);
     await chrome.declarativeNetRequest.updateDynamicRules({
       removeRuleIds: allRemoveIds,
       addRules: [...addRules, ...addRequestRules]
@@ -38,10 +34,12 @@ async function syncDomainAllowRules(disabledDomains) {
   }
 }
 
-// Khởi tạo đồng bộ khi extension khởi động hoặc cài đặt
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get({ disabledDomains: [] }, (data) => {
+  chrome.storage.local.get({ disabledDomains: [], popupTheme: 'dark' }, (data) => {
     syncDomainAllowRules(data.disabledDomains);
+    if (!data.popupTheme) {
+      chrome.storage.local.set({ popupTheme: 'dark' });
+    }
   });
 });
 
@@ -51,7 +49,6 @@ chrome.runtime.onStartup.addListener(() => {
   });
 });
 
-// Lắng nghe thay đổi danh sách tắt web từ popup
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.disabledDomains) {
     syncDomainAllowRules(changes.disabledDomains.newValue || []);
@@ -96,7 +93,6 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 function saveBlockedItem(entry) {
   chrome.storage.local.get({ blockedLogs: [], disabledDomains: [] }, (data) => {
-    // Nếu domain hiện tại đang bị người dùng tắt -> không ghi nhận
     const cleanHost = (entry.sourceHost || '').replace(/^www\./, '');
     if (data.disabledDomains.includes(cleanHost)) return;
 
@@ -131,7 +127,6 @@ function updateBadgeForTab(tabId, logs, disabledDomains = [], currentHost = '') 
   });
 }
 
-// Cập nhật lại badge khi chuyển tab
 chrome.tabs.onActivated.addListener((activeInfo) => {
   chrome.tabs.get(activeInfo.tabId, (tab) => {
     let host = '';
